@@ -7,8 +7,8 @@
 Install JDK 21. The repository includes a Gradle wrapper, remapping configuration and generated resources. The first run downloads the Minecraft, Fabric and build dependencies.
 
 ```sh
-git clone https://github.com/thekimcreates/Fire-Alarms.git
-cd Fire-Alarms
+git clone https://github.com/thekimcreates/firealarms.git
+cd firealarms
 ./gradlew build runGameTest
 ./gradlew runClient
 ```
@@ -19,12 +19,12 @@ Use `gradlew.bat` on Windows. Look in `build/libs` for the remapped JAR and in `
 
 | Source | Responsibility |
 | --- | --- |
-| [SystemSensor](https://github.com/thekimcreates/Fire-Alarms/blob/main/src/main/java/dev/systemsensor/SystemSensor.java) | Registers blocks, items and the Fire Alarms tab. |
-| [Appliance](https://github.com/thekimcreates/Fire-Alarms/blob/main/src/main/java/dev/systemsensor/Appliance.java) | Describes signal models, mounting and sound choices. |
-| [AlarmNetwork](https://github.com/thekimcreates/Fire-Alarms/blob/main/src/main/java/dev/systemsensor/AlarmNetwork.java) | Stores active stations and detectors across dimensions. |
-| [DetectorEntity](https://github.com/thekimcreates/Fire-Alarms/blob/main/src/main/java/dev/systemsensor/DetectorEntity.java) | Tests loaded blocks against the five-block radius. |
-| [Client models and audio](https://github.com/thekimcreates/Fire-Alarms/tree/main/src/main/java/dev/systemsensor/client) | Builds meshes, renders device states and plays horn bursts. |
-| [HornStrobeTests](https://github.com/thekimcreates/Fire-Alarms/blob/main/src/test/java/dev/systemsensor/HornStrobeTests.java) | Exercises block behavior in Minecraft with Fabric GameTest. |
+| [SystemSensor](https://github.com/thekimcreates/firealarms/blob/main/src/main/java/dev/systemsensor/SystemSensor.java) | Registers blocks, items and the Fire Alarms tab. |
+| [Appliance](https://github.com/thekimcreates/firealarms/blob/main/src/main/java/dev/systemsensor/Appliance.java) | Describes signal models, mounting and sound choices. |
+| [AlarmNetwork](https://github.com/thekimcreates/firealarms/blob/main/src/main/java/dev/systemsensor/AlarmNetwork.java) | Stores active stations and detectors across dimensions. |
+| [DetectorEntity](https://github.com/thekimcreates/firealarms/blob/main/src/main/java/dev/systemsensor/DetectorEntity.java) | Tests loaded blocks against the five-block radius. |
+| [Client models and audio](https://github.com/thekimcreates/firealarms/tree/main/src/main/java/dev/systemsensor/client) | Builds meshes, renders device states and plays horn bursts. |
+| [HornStrobeTests](https://github.com/thekimcreates/firealarms/blob/main/src/test/java/dev/systemsensor/HornStrobeTests.java) | Exercises block behavior in Minecraft with Fabric GameTest. |
 
 To regenerate textures, install Node.js, `sharp` and the Liberation Sans font. Run `node tools/textures.cjs` and `node tools/station.cjs`. To regenerate the sounds, use `python3 tools/horn.py` with FFmpeg and its libvorbis encoder installed.
 

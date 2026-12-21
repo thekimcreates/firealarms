@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Browse the [device catalog](https://github.com/thekimcreates/Fire-Alarms/blob/main/wiki/Device-catalog.md) and [existing requests](https://github.com/thekimcreates/Fire-Alarms/issues?q=is%3Aissue+label%3Aenhancement) before submitting.
+        Browse the [device catalog](https://github.com/thekimcreates/firealarms/blob/main/wiki/Device-catalog.md) and [existing requests](https://github.com/thekimcreates/firealarms/issues?q=is%3Aissue+label%3Aenhancement) before submitting.
   - type: dropdown
     id: category
     attributes:

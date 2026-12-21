@@ -4,7 +4,7 @@
 
 <p align="center"><strong>Minecraft Java 1.21.1 &nbsp; · &nbsp; Fabric &nbsp; · &nbsp; 19 placeable devices</strong></p>
 
-<p align="center"><a href="https://github.com/thekimcreates/Fire-Alarms/releases/latest"><strong>Download the latest release</strong></a> &nbsp; · &nbsp; <a href="wiki/README.md">Player wiki</a> &nbsp; · &nbsp; <a href="CHANGELOG.md">Changelog</a> &nbsp; · &nbsp; <a href="https://github.com/thekimcreates/Fire-Alarms/issues">Issues</a></p>
+<p align="center"><a href="https://github.com/thekimcreates/firealarms/releases/latest"><strong>Download the latest release</strong></a> &nbsp; · &nbsp; <a href="https://github.com/thekimcreates/firealarms/wiki">Player wiki</a> &nbsp; · &nbsp; <a href="CHANGELOG.md">Changelog</a> &nbsp; · &nbsp; <a href="https://github.com/thekimcreates/firealarms/issues">Issues</a></p>
 
 Mount a horn strobe above an exit, add a pull station below it and right-click the handle. Every strobe in the save flashes in sync. Add ceiling detectors for automatic activation, or test one device at a time.
 
@@ -16,7 +16,7 @@ Mount a horn strobe above an exit, add a pull station below it and right-click t
 ## Play
 
 1. Use Java 21 with **Minecraft 1.21.1**, [Fabric Loader](https://fabricmc.net/use/installer/) 0.16.14 or newer, and [Fabric API for 1.21.1](https://modrinth.com/mod/fabric-api/version/Lwt6YYHL).
-2. Download one `fire-alarms-…jar` from [Releases](https://github.com/thekimcreates/Fire-Alarms/releases). Put it and Fabric API in `mods`. Use the same versions on the server and every client.
+2. Download one `fire-alarms-…jar` from [Releases](https://github.com/thekimcreates/firealarms/releases). Put it and Fabric API in `mods`. Use the same versions on the server and every client.
 3. Open the **Fire Alarms** tab in Creative. Click a solid wall or the underside of a solid ceiling to mount the corresponding device.
 
 | I want to… | Read |

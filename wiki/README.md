@@ -6,7 +6,7 @@ One lit campfire, two detector heads and sixteen signals. In the room below, onl
 
 ![In-game demonstration with eight wall signals, eight ceiling signals, a pull station, two detectors and a campfire](images/03-lineup-flash.png)
 
-**[Start a build](Getting-started.md)** · [Browse all 19 devices](Device-catalog.md) · [Download](https://github.com/thekimcreates/Fire-Alarms/releases/latest) · [Report a problem](https://github.com/thekimcreates/Fire-Alarms/issues/new/choose)
+**[Start a build](Getting-started.md)** · [Browse all 19 devices](Device-catalog.md) · [Download](https://github.com/thekimcreates/firealarms/releases/latest) · [Report a problem](https://github.com/thekimcreates/firealarms/issues/new/choose)
 
 > [!WARNING]
 > Strobes flash once per second. Lower **Music & Sounds → Blocks** before your first test.
@@ -35,10 +35,10 @@ One lit campfire, two detector heads and sixteen signals. In the room below, onl
 
 | Release | Items | Introduced |
 | --- | ---: | --- |
-| [1.4.0](https://github.com/thekimcreates/Fire-Alarms/releases/tag/v1.4.0) | 19 | Automatic detectors and low-frequency wall units |
-| [1.3.0](https://github.com/thekimcreates/Fire-Alarms/releases/tag/v1.3.0) | 15 | White finishes and two additional ceiling horns |
-| [1.2.0](https://github.com/thekimcreates/Fire-Alarms/releases/tag/v1.2.0) | 6 | Silent strobes, the outdoor wall horn and a 520 Hz ceiling sounder |
-| [1.1.0](https://github.com/thekimcreates/Fire-Alarms/releases/tag/v1.1.0) | 2 | Pull station, larger scale and synchronized alarms |
-| [1.0.0](https://github.com/thekimcreates/Fire-Alarms/releases/tag/v1.0.0) | 1 | The original red wall horn strobe |
+| [1.4.0](https://github.com/thekimcreates/firealarms/releases/tag/v1.4.0) | 19 | Automatic detectors and low-frequency wall units |
+| [1.3.0](https://github.com/thekimcreates/firealarms/releases/tag/v1.3.0) | 15 | White finishes and two additional ceiling horns |
+| [1.2.0](https://github.com/thekimcreates/firealarms/releases/tag/v1.2.0) | 6 | Silent strobes, the outdoor wall horn and a 520 Hz ceiling sounder |
+| [1.1.0](https://github.com/thekimcreates/firealarms/releases/tag/v1.1.0) | 2 | Pull station, larger scale and synchronized alarms |
+| [1.0.0](https://github.com/thekimcreates/firealarms/releases/tag/v1.0.0) | 1 | The original red wall horn strobe |
 
 These guides describe a Minecraft simulation. Detection distances and controls are game mechanics.

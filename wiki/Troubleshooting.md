@@ -30,6 +30,6 @@ Click a flat side of a full solid block for wall devices, or its underside for c
 
 ## Still stuck?
 
-[Search existing issues](https://github.com/thekimcreates/Fire-Alarms/issues) first. A useful report names the model, game and mod versions, which blocks you placed, and the first step that produced a different result. Remove personal information, server addresses and access tokens from any screenshots or logs.
+[Search existing issues](https://github.com/thekimcreates/firealarms/issues) first. A useful report names the model, game and mod versions, which blocks you placed, and the first step that produced a different result. Remove personal information, server addresses and access tokens from any screenshots or logs.
 
-[Report a bug](https://github.com/thekimcreates/Fire-Alarms/issues/new?template=01-bug.yml) · [Suggest a device or feature](https://github.com/thekimcreates/Fire-Alarms/issues/new?template=02-device.yml)
+[Report a bug](https://github.com/thekimcreates/firealarms/issues/new?template=01-bug.yml) · [Suggest a device or feature](https://github.com/thekimcreates/firealarms/issues/new?template=02-device.yml)

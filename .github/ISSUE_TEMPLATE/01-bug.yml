@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check [troubleshooting](https://github.com/thekimcreates/Fire-Alarms/blob/main/wiki/Troubleshooting.md) and [existing reports](https://github.com/thekimcreates/Fire-Alarms/issues) first. Issues are public. Remove names, server addresses, access tokens and other private information from logs and screenshots.
+        Check [troubleshooting](https://github.com/thekimcreates/firealarms/blob/main/wiki/Troubleshooting.md) and [existing reports](https://github.com/thekimcreates/firealarms/issues) first. Issues are public. Remove names, server addresses, access tokens and other private information from logs and screenshots.
   - type: dropdown
     id: version
     attributes:

@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: Player wiki
-    url: https://github.com/thekimcreates/Fire-Alarms/blob/main/wiki/README.md
+    url: https://github.com/thekimcreates/firealarms/blob/main/wiki/README.md
     about: Find installation instructions, the device catalog and a first build.
   - name: Troubleshooting
-    url: https://github.com/thekimcreates/Fire-Alarms/blob/main/wiki/Troubleshooting.md
+    url: https://github.com/thekimcreates/firealarms/blob/main/wiki/Troubleshooting.md
     about: Check a detector, reset an alarm or fix a missing device.

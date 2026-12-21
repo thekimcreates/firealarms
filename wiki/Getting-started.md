@@ -10,7 +10,7 @@
 | Runtime | Java 21 |
 | Mod loader | [Fabric Loader](https://fabricmc.net/use/installer/) 0.16.14 or newer |
 | Required library | [Fabric API for 1.21.1](https://modrinth.com/mod/fabric-api/version/Lwt6YYHL) |
-| Mod | The JAR in [the latest release](https://github.com/thekimcreates/Fire-Alarms/releases/latest) |
+| Mod | The JAR in [the latest release](https://github.com/thekimcreates/firealarms/releases/latest) |
 
 1. Launch the Fabric profile once and close Minecraft.
 2. Open the profile's game directory. Put Fabric API and one Fire Alarms JAR in its `mods` folder. The source archives and checksum file are for developers and verification.
