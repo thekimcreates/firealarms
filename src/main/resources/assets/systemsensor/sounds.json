@@ -1,0 +1,6 @@
+{
+  "horn": {
+    "subtitle": "subtitles.systemsensor.horn",
+    "sounds": [ { "name": "systemsensor:horn", "preload": true } ]
+  }
+}

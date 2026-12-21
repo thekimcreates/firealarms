@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "systemsensor_tests",
+  "version": "1.0.0",
+  "name": "Fire Alarms Game Tests",
+  "entrypoints": {
+    "fabric-gametest": ["dev.systemsensor.HornStrobeTests"]
+  }
+}

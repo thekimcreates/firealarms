@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "systemsensor",
+  "version": "${version}",
+  "name": "Fire Alarms",
+  "description": "The P2RLED red wall horn strobe with Temporal 3 sound and a one-hertz LED flash. Unofficial fan mod.",
+  "icon": "assets/systemsensor/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.systemsensor.SystemSensor"],
+    "client": ["dev.systemsensor.client.SystemSensorClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
