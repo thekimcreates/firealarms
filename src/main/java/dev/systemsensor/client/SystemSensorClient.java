@@ -33,6 +33,22 @@ public final class SystemSensorClient implements ClientModInitializer {
         var station = new PullStationModel();
         registerBlock(SystemSensor.NBG_12LX_ENTITY, station::draw);
         registerItem(SystemSensor.NBG_12LX_ITEM, 35.31, 139.7, station::draw);
+        var heat = new DetectorModel(false);
+        var smoke = new DetectorModel(true);
+        registerBlock(SystemSensor.DETECTOR_ENTITY, (entity, delta, matrices, buffers, light, overlay) -> {
+            var state = entity.getCachedState();
+            var head = state.isOf(SystemSensor.FSP_951) ? smoke : heat;
+            head.draw(matrices, buffers, light, overlay, state.get(DetectorBlock.ACTIVE),
+                    entity.getWorld().getTime() % 100 < 4);
+        });
+        registerDetector(SystemSensor.FST_951, heat);
+        registerDetector(SystemSensor.FSP_951, smoke);
+    }
+
+    private static void registerDetector(DetectorBlock block, DetectorModel head) {
+        registerItem(block.asItem(), DetectorBlock.DEPTH, DetectorBlock.DIAMETER,
+                (entity, delta, matrices, buffers, light, overlay) ->
+                        head.draw(matrices, buffers, light, overlay, false, false));
     }
 
     @FunctionalInterface

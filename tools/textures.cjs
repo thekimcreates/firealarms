@@ -75,6 +75,23 @@ const indicator = (x,y) => rect(x-4.6,y-3.3,9.2,8.6,.7,'#90141a') +
     rect(x-3.85,y-2.7,7.7,4.9,.5,'#e6e1d2') + label(x,y+1.25,4.6,'15','#211e1c');
 const port = (x,y) => circle(x,y,2.8,'#fa5340') + circle(x,y-.3,2.5,'#a30e16') + circle(x,y,1.84,'#510a11');
 
+function lowWall() {
+    let face=rect(0,0,120,144,0,'url(#red)')+rect(20,3,80,128,11,'#aa1218')+
+        rect(21.4,4.2,77.2,125.6,10,'#ec4142')+rect(22,5,76,124,9,'url(#red)');
+    for(let col=-7;col<=7;col++) {
+        const x=60+4.36*col;
+        for(let row=0;row<13;row++) {
+            const y=15.1+4.38*(Math.abs(col)%2)+8.76*row;
+            if (Math.hypot(x-60,y-86)<27 || (Math.abs(col)===7 && y<25)
+                 || (y>110 && Math.abs(x-44)<6) || (y>117 && Math.abs(col)>5)) continue;
+            face+=slot(x,y,5.45,Math.hypot(x-60,y-34.8)<24.8);
+        }
+    }
+    return face + port(25.3,20)+port(94.7,20)+indicator(44,117)+
+        label(60,10.8,4.1,'520 Hz','#ff6254')+label(60,10.42,4.1,'520 Hz','#990f19')+
+        '<path d="M52 142L55 130H65L68 142Z" fill="#8b1017"/>'+screw(60,135);
+}
+
 function outdoor() {
     let face=rect(0,0,120,150,0,'url(#red)');
     face+=rect(17.5,6,85,138,15,'#a00f19')+rect(18.5,7,83,136,14,'url(#red)');
@@ -189,6 +206,7 @@ const icon = rect(0,0,158,158,24,"#301117") + '<g transform="translate(19 7)">' 
 async function main() {
     const devices = [
         ['p2rled', 'p2wled', front, 1024],
+        ['p2rled_lf', 'p2wled_lf', lowWall(), 1280],
         ['srled', 'swled', wall(false), 1024],
         ['p2grkled', 'p2gwkled', outdoor(), 1280],
         ['scrled', 'scwled', ceiling('strobe'), 1536],
@@ -200,6 +218,13 @@ async function main() {
         await render(atlas(art,false),'0 0 256 256',size,`textures/entity/${red}.png`);
         await render(atlas(art,true),'0 0 256 256',size,`textures/entity/${white}.png`);
     }
+    // The FST-951 face carries a small thermometer and +/- mark.
+    const cover = rect(0,0,256,256,0,'#ffffff') + circle(112,112,28,'#f9fafb');
+    const symbol = '<g transform="translate(112 112)" fill="#87898c">'+
+        '<circle cy="-2.1" r="1.48"/><path d="M-1 -1.7V.45H1V-1.7Z"/>'+
+        '<path d="M-.81 .25V2.35a.81 .81 0 0 0 1.62 0V.25M-1.35 .65h2.7M1.7 -.2H3M1.7 1.7H3M2.35 1.05v1.3" stroke="#87898c" stroke-width=".41" fill="none"/></g>';
+    await render(cover+symbol,'0 0 256 256',1024,'textures/entity/fst_951.png');
+    await render(cover,'0 0 256 256',256,'textures/entity/fsp_951.png');
     await render(icon,'0 0 158 158',128,'icon.png');
     for (const color of ['red','white']) {
         await render(rect(0,0,16,16,0,`url(#${color})`),'0 0 16 16',16,`textures/block/${color}_housing.png`);

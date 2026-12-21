@@ -31,6 +31,10 @@ public final class HornStrobeTests implements FabricGameTest {
         for (var model : new Appliance[]{Appliance.P2GRKLED, Appliance.P2GWKLED}) {
             checkMount(test, (BlockItem) SystemSensor.strobe(model).asItem(), 5 * 148.0 / 144, 5 * 95.5 / 144, 5 * 94.5 / 144);
         }
+        for (var model : new Appliance[]{Appliance.P2RLED_LF, Appliance.P2WLED_LF}) {
+            checkMount(test, (BlockItem) SystemSensor.strobe(model).asItem(), 5, 5 * 119.4 / 144, 5 * 55.8 / 144);
+            test.assertTrue(model.tone == Appliance.Tone.LOW_FREQUENCY, "Incorrect wall tone");
+        }
         checkMount(test, SystemSensor.NBG_12LX_ITEM, 5 * 139.7 / 144, 5 * 104.67 / 144, 5 * 35.31 / 144);
         test.complete();
     }
@@ -74,10 +78,12 @@ public final class HornStrobeTests implements FabricGameTest {
         for (var model : new Appliance[]{Appliance.PC2RKLED, Appliance.PC2WKLED}) {
             checkCeiling(test, SystemSensor.strobe(model), 177.3, 118.4);
         }
+        checkCeiling(test, SystemSensor.FST_951, 156, 51);
+        checkCeiling(test, SystemSensor.FSP_951, 156, 51);
         test.complete();
     }
 
-    private void checkCeiling(TestContext test, HornStrobeBlock block, double diameter, double depth) {
+    private void checkCeiling(TestContext test, MountedDeviceBlock block, double diameter, double depth) {
         var player = test.createMockPlayer(GameMode.CREATIVE);
         test.setBlockState(WALL, Blocks.STONE);
         BlockPos abs = test.getAbsolutePos(WALL);
@@ -134,7 +140,7 @@ public final class HornStrobeTests implements FabricGameTest {
             test.expectBlockProperty(pos, ACTIVE, false);
             test.expectBlockProperty(pos, LIT, false);
         }
-        test.assertTrue(wall == 6 && ceiling == 8, "Missing models");
+        test.assertTrue(wall == 8 && ceiling == 8, "Missing models");
         test.useBlock(station);
         long start = test.getWorld().getTime();
         test.runAtEveryTick(() -> {
@@ -153,8 +159,13 @@ public final class HornStrobeTests implements FabricGameTest {
         var world = test.getWorld();
         ItemGroups.updateDisplayContext(world.getEnabledFeatures(), true, world.getRegistryManager());
         var tab = Registries.ITEM_GROUP.get(SystemSensor.id("devices"));
-        test.assertTrue(tab != null && tab.getDisplayStacks().size() == 15, "Expected a 15-item mod tab");
+        test.assertTrue(tab != null && tab.getDisplayStacks().size() == 19, "Expected a 19-item mod tab");
         test.assertTrue(tab.contains(SystemSensor.NBG_12LX_ITEM.getDefaultStack()), "Missing station");
+        for (var detector : java.util.List.of(SystemSensor.FST_951, SystemSensor.FSP_951)) {
+            var stack = detector.asItem().getDefaultStack();
+            test.assertTrue(tab.contains(stack), "Missing detector");
+            test.assertTrue(Registries.ITEM_GROUP.getOrThrow(ItemGroups.SEARCH).contains(stack), "Detector missing in search");
+        }
         for (var model : Appliance.values()) {
             var block = SystemSensor.strobe(model);
             var id = SystemSensor.id(model.id);
@@ -296,6 +307,116 @@ public final class HornStrobeTests implements FabricGameTest {
                     test.complete();
                 });
             }
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, batchId = "range")
+    public void detectorRange(TestContext test) {
+        var world = test.getWorld();
+        // Start beside a chunk boundary and exercise both sides of it.
+        var corner = test.getAbsolutePos(WALL).up(15);
+        var center = new BlockPos(corner.getX() & ~15, corner.getY(), corner.getZ() & ~15);
+        for (int x : new int[]{-1, 0}) for (int z : new int[]{-1, 0}) {
+            world.getChunk((center.getX() >> 4) + x, (center.getZ() >> 4) + z);
+        }
+        for (int[] delta : new int[][]{{5,0,0},{-5,0,0},{0,0,5},{0,0,-5},{0,-5,0},
+                {3,-4,0},{-3,0,-4},{2,-3,3},{0,1,1},{5,-1,0},{0,-6,0},{0,0,-6},{4,-3,1},{4,-4,4}}) {
+            var pos = center.add(delta[0], delta[1], delta[2]);
+            world.setBlockState(pos, Blocks.LAVA.getDefaultState());
+            boolean inside = pos.getY() <= center.getY() && pos.getSquaredDistance(center) <= 25;
+            for (boolean smoke : new boolean[]{true, false}) {
+                test.assertTrue(DetectorEntity.detects(world, center, smoke) == inside, "Lava boundary " + pos.subtract(center));
+            }
+            world.setBlockState(pos, Blocks.AIR.getDefaultState());
+        }
+        var below = center.down(5);
+        world.setBlockState(below, Blocks.LAVA.getDefaultState().with(net.minecraft.block.FluidBlock.LEVEL, 3));
+        test.assertTrue(DetectorEntity.detects(world, center, false), "Missed flowing lava");
+        world.setBlockState(below, Blocks.AIR.getDefaultState());
+        for (var camp : new net.minecraft.block.Block[]{Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE}) {
+            for (boolean lit : new boolean[]{true, false}) {
+                world.setBlockState(below, camp.getDefaultState().with(LIT, lit));
+                test.assertFalse(DetectorEntity.detects(world, center, false), "Heat head responded to campfire");
+                test.assertTrue(DetectorEntity.detects(world, center, true) == lit, "Campfire state ignored");
+            }
+            world.setBlockState(below, Blocks.AIR.getDefaultState());
+        }
+        test.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, batchId = "automatic", tickLimit = 125)
+    public void automaticAlarm(TestContext test) {
+        BlockPos heat = new BlockPos(2,5,2), smoke = heat.east(2), source = heat.down(4).east();
+        BlockPos station = new BlockPos(1,2,1);
+        test.setBlockState(station.north(), Blocks.STONE);
+        test.setBlockState(station, SystemSensor.NBG_12LX.getDefaultState().with(FACING, Direction.SOUTH));
+        test.setBlockState(heat.up(), Blocks.STONE);
+        test.setBlockState(smoke.up(), Blocks.STONE);
+        test.setBlockState(heat, SystemSensor.FST_951);
+        test.setBlockState(smoke, SystemSensor.FSP_951);
+        var receivers = new java.util.ArrayList<BlockPos>();
+        int i = 0;
+        for (var block : SystemSensor.STROBES) {
+            BlockPos p = block.ceiling ? new BlockPos(1 + i%4, 5, 3 + i/4)
+                                       : new BlockPos(1 + i%4, 1 + (i-8)/4, 5);
+            test.setBlockState(block.ceiling ? p.up() : p.south(), Blocks.STONE);
+            test.setBlockState(p, block);
+            receivers.add(p);
+            i++;
+        }
+        java.util.function.Consumer<Boolean> expect = active -> {
+            for (var p : receivers) test.expectBlockProperty(p, ACTIVE, active);
+        };
+        test.setBlockState(source.down(), Blocks.NETHERRACK);
+        test.setBlockState(source, Blocks.CAMPFIRE);
+        test.waitAndRun(13, () -> {
+            test.expectBlockProperty(heat, ACTIVE, false);
+            test.expectBlockProperty(smoke, ACTIVE, true);
+            test.expectBlockProperty(station, ACTIVE, false);
+            expect.accept(true);
+            var world = test.getWorld();
+            var data = AlarmNetwork.get(world).writeNbt(new NbtCompound(), world.getRegistryManager());
+            test.assertTrue(AlarmNetwork.read(data, world.getRegistryManager()).active(), "Detection lost after saving");
+            data.remove("Detected");
+            test.assertFalse(AlarmNetwork.read(data, world.getRegistryManager()).active(), "Old saves must load idle");
+            test.setBlockState(source, Blocks.CAMPFIRE.getDefaultState().with(LIT, false));
+        });
+        test.waitAndRun(26, () -> {
+            expect.accept(false);
+            test.setBlockState(source, Blocks.FIRE);
+        });
+        test.waitAndRun(39, () -> {
+            test.expectBlockProperty(heat, ACTIVE, true);
+            test.expectBlockProperty(smoke, ACTIVE, true);
+            expect.accept(true);
+            long before = AlarmNetwork.get(test.getWorld()).revision();
+            test.useBlock(station);
+            test.useBlock(station);
+            test.expectBlockProperty(station, ACTIVE, false);
+            test.removeBlock(smoke);
+            expect.accept(true);
+            test.assertTrue(before == AlarmNetwork.get(test.getWorld()).revision(), "Alarm phase restarted");
+        });
+        test.waitAndRun(52, () -> {
+            expect.accept(true);
+            test.useBlock(station);
+            test.setBlockState(source, Blocks.AIR);
+        });
+        test.waitAndRun(65, () -> {
+            test.expectBlockProperty(heat, ACTIVE, false);
+            expect.accept(true);
+            test.useBlock(station);
+            expect.accept(false);
+            test.setBlockState(source, Blocks.LAVA);
+        });
+        test.waitAndRun(78, () -> {
+            test.expectBlockProperty(heat, ACTIVE, true);
+            expect.accept(true);
+            test.removeBlock(heat.up());
+            test.expectBlock(Blocks.AIR, heat);
+            expect.accept(false);
+            test.setBlockState(source, Blocks.AIR);
+            test.complete();
         });
     }
 }

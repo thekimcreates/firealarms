@@ -14,6 +14,8 @@ public enum Appliance {
     SCWLED(SCRLED),
     P2RLED(119.4, 144, 52.6, false, Tone.HORN),
     P2WLED(P2RLED),
+    P2RLED_LF(119.4, 144, 55.8, false, Tone.LOW_FREQUENCY),
+    P2WLED_LF(P2RLED_LF),
     P2GRKLED(95.5, 148, 94.5, false, Tone.HORN),
     P2GWKLED(P2GRKLED),
     SRLED(119.4, 144, 52.6, false, Tone.SILENT),

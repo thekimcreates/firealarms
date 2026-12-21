@@ -16,5 +16,9 @@
   "block.systemsensor.srled": "System Sensor SRLED Red Wall LED Strobe",
   "block.systemsensor.swled": "System Sensor SWLED White Wall LED Strobe",
   "subtitles.systemsensor.horn": "Fire alarm horn sounds",
-  "subtitles.systemsensor.low_frequency": "Low-frequency fire alarm sounds"
+  "subtitles.systemsensor.low_frequency": "Low-frequency fire alarm sounds",
+  "block.systemsensor.fst_951": "Notifier FST-951 Heat Detector with System Sensor B300-6 Base",
+  "block.systemsensor.fsp_951": "Notifier FSP-951 Photoelectric Smoke Detector with System Sensor B300-6 Base",
+  "block.systemsensor.p2rled_lf": "System Sensor P2RLED-LF Red Wall 520 Hz Low Frequency LED Sounder Strobe",
+  "block.systemsensor.p2wled_lf": "System Sensor P2WLED-LF White Wall 520 Hz Low Frequency LED Sounder Strobe"
 }

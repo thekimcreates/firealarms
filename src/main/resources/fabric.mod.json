@@ -3,7 +3,7 @@
   "id": "systemsensor",
   "version": "${version}",
   "name": "Fire Alarms",
-  "description": "Red and white System Sensor indoor and outdoor LED strobes, horn strobes, 520 Hz sounder strobes and a Notifier NBG-12LX pull station with save-wide activation and reset. Unofficial fan mod.",
+  "description": "Red and white System Sensor indoor and outdoor LED strobes, horn strobes, 520 Hz sounder strobes and Notifier FST-951, FSP-951 and NBG-12LX devices with automatic and manual save-wide alarms. Unofficial fan mod.",
   "icon": "assets/systemsensor/icon.png",
   "environment": "*",
   "entrypoints": {

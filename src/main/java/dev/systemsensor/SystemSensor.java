@@ -63,6 +63,17 @@ public final class SystemSensor implements ModInitializer {
     public static final BlockEntityType<PullStationEntity> NBG_12LX_ENTITY = Registry.register(
             Registries.BLOCK_ENTITY_TYPE, id("nbg_12lx"),
             FabricBlockEntityTypeBuilder.create(PullStationEntity::new, NBG_12LX).build());
+    private static DetectorBlock detector(String name, boolean smoke) {
+        var block = Registry.register(Registries.BLOCK, id(name),
+                new DetectorBlock(housing().mapColor(MapColor.WHITE), smoke));
+        Registry.register(Registries.ITEM, id(name), new BlockItem(block, new Item.Settings()));
+        return block;
+    }
+    public static final DetectorBlock FST_951 = detector("fst_951", false);
+    public static final DetectorBlock FSP_951 = detector("fsp_951", true);
+    public static final BlockEntityType<DetectorEntity> DETECTOR_ENTITY = Registry.register(
+            Registries.BLOCK_ENTITY_TYPE, id("detector"),
+            FabricBlockEntityTypeBuilder.create(DetectorEntity::new, FST_951, FSP_951).build());
     public static final SoundEvent HORN = Registry.register(Registries.SOUND_EVENT, id("horn"),
             SoundEvent.of(id("horn")));
     public static final SoundEvent LOW_FREQUENCY = Registry.register(Registries.SOUND_EVENT, id("low_frequency"),
@@ -75,9 +86,12 @@ public final class SystemSensor implements ModInitializer {
                 .displayName(Text.translatable("itemGroup.systemsensor.devices"))
                 .icon(() -> new ItemStack(P2RLED))
                 .entries((context, entries) -> {
-                    // With the station first, four ceiling pairs fit the first row.
+                    // First column for initiating devices, then pairs of each finish.
+                    entries.add(FST_951);
+                    for (var block : STROBES) if (block.ceiling) entries.add(block);
+                    entries.add(FSP_951);
+                    for (var block : STROBES) if (!block.ceiling) entries.add(block);
                     entries.add(NBG_12LX_ITEM);
-                    for (var block : STROBES) entries.add(block);
                 }).build());
     }
 }

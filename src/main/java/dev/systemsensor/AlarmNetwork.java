@@ -20,6 +20,7 @@ import java.util.Set;
 final class AlarmNetwork extends PersistentState {
     private static final Type<AlarmNetwork> TYPE = new Type<>(AlarmNetwork::new, AlarmNetwork::read, null);
     private final Set<GlobalPos> pulled = new HashSet<>();
+    private final Set<GlobalPos> detected = new HashSet<>();
     private final Set<BlockEntity> devices = new HashSet<>();
     private final Set<BlockEntity> pending = new HashSet<>();
     private long startedAt;
@@ -56,7 +57,7 @@ final class AlarmNetwork extends PersistentState {
     }
 
     boolean active() {
-        return !pulled.isEmpty();
+        return !pulled.isEmpty() || !detected.isEmpty();
     }
 
     long revision() {
@@ -66,32 +67,34 @@ final class AlarmNetwork extends PersistentState {
     boolean toggle(ServerWorld world, BlockPos pos) {
         GlobalPos key = GlobalPos.create(world.getRegistryKey(), pos.toImmutable());
         boolean activating = !pulled.contains(key);
-        if (activating) {
-            if (!active()) {
-                startedAt = world.getTime();
-                revision++;
-            }
-            pulled.add(key);
-        } else {
-            pulled.clear();
-            revision++;
-        }
-        broadcast();
+        boolean wasActive = active();
+        if (activating) pulled.add(key);
+        else pulled.clear();
+        // Update handles even if a detector is keeping the circuit active.
+        changed(world, wasActive, true);
         return activating;
     }
 
     void remove(ServerWorld world, BlockPos pos) {
         if (!pulled.remove(GlobalPos.create(world.getRegistryKey(), pos))) return;
-        if (active()) {
-            markDirty();
-        } else {
-            revision++;
-            broadcast();
-        }
+        changed(world, true, false);
     }
 
-    private void broadcast() {
+    void signal(ServerWorld world, BlockPos pos, boolean alarm) {
+        GlobalPos key = GlobalPos.create(world.getRegistryKey(), pos.toImmutable());
+        boolean wasActive = active();
+        if (alarm ? detected.add(key) : detected.remove(key)) changed(world, wasActive, false);
+    }
+
+    private void changed(ServerWorld world, boolean wasActive, boolean handlesChanged) {
         markDirty();
+        // Additional sources may join or clear without restarting the Code 3 cycle.
+        if (wasActive != active()) {
+            if (active()) startedAt = world.getTime();
+            revision++;
+        } else if (!handlesChanged) {
+            return;
+        }
         List.copyOf(devices).forEach(this::update);
     }
 
@@ -122,6 +125,7 @@ final class AlarmNetwork extends PersistentState {
         nbt.putLong("StartedAt", startedAt);
         nbt.putLong("Revision", revision);
         nbt.put("Pulled", GlobalPos.CODEC.listOf().encodeStart(NbtOps.INSTANCE, List.copyOf(pulled)).getOrThrow());
+        nbt.put("Detected", GlobalPos.CODEC.listOf().encodeStart(NbtOps.INSTANCE, List.copyOf(detected)).getOrThrow());
         return nbt;
     }
 
@@ -130,6 +134,9 @@ final class AlarmNetwork extends PersistentState {
         network.startedAt = nbt.getLong("StartedAt");
         network.revision = nbt.getLong("Revision");
         GlobalPos.CODEC.listOf().parse(NbtOps.INSTANCE, nbt.get("Pulled")).result().ifPresent(network.pulled::addAll);
+        if (nbt.contains("Detected")) {
+            GlobalPos.CODEC.listOf().parse(NbtOps.INSTANCE, nbt.get("Detected")).result().ifPresent(network.detected::addAll);
+        }
         return network;
     }
 }

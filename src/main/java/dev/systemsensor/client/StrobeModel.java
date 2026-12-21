@@ -33,18 +33,20 @@ final class StrobeModel {
         lensY = switch (type.base) {
             case SCRLED, PC2RLED, PC2RKLED -> 0;
             case PC2RLED_LF -> -6;
+            case P2RLED_LF -> -14;
             case P2GRKLED -> -18;
             default -> -15.5f;
         };
         switch (type.base) {
             case P2RLED, SRLED -> indoorWall();
+            case P2RLED_LF -> lowWall();
             case P2GRKLED -> outdoorWall();
             case SCRLED, PC2RLED, PC2RLED_LF -> ceiling(type.base);
             case PC2RKLED -> outdoorCeiling((float) type.width / 2);
             default -> throw new IllegalArgumentException("Unknown housing " + type.base);
         }
         lens((float) type.depth, switch (type.base) {
-            case PC2RLED_LF -> 41.3f;
+            case PC2RLED_LF, P2RLED_LF -> 41.3f;
             case P2GRKLED -> 80;
             case PC2RKLED -> 104;
             default -> 31.8f;
@@ -75,6 +77,36 @@ final class StrobeModel {
         housing.band(frame, bevel, plastic(0xa4101a,0xb8bbbd));
         housing.band(bevel, grille, plastic(0xf64744,0xffffff));
         housing.cap(grille, new Point(0, 0, 31.8f), 0xffffff, false);
+    }
+
+    // AVDS-62202. The LF face projects 41.3 mm and sits above the lower screw.
+    private void lowWall() {
+        var back = profile(59.7f, 72, 21, 0, 0);
+        var lip = profile(59.1f, 71.3f, 20.5f, 4, 0);
+        var sides = profile(56.8f, 69, 19, 21, 9);
+        var shoulder = profile(54.6f, 67.8f, 18, 24, 8.8f);
+        var plate = raisedPanel(41, 64, 12, 24.5f);
+        var foot = raisedPanel(40, 63.5f, 11, 25.1f);
+        var rim = raisedPanel(39, 63, 10, 39.9f);
+        var grille = raisedPanel(37.9f, 62, 9, 41.3f);
+        housing.cap(back, new Point(0,0,0), plastic(0x981423,0xadafaf), true);
+        housing.band(back, lip, plastic(0xba1520,0xd7d9da));
+        sidePanels(lip, sides, false);
+        housing.band(sides, shoulder, plastic(0xf13c3c,0xfffffc));
+        housing.band(shoulder, plate, 0xffffff, true);
+        housing.band(plate, foot, plastic(0x97151e,0xbfc1c4));
+        housing.band(foot, rim, plastic(0xc91521,0xe0e1df));
+        housing.band(rim, grille, plastic(0xfa4a42,0xffffff));
+        housing.cap(grille, new Point(0, 5, 41.3f), 0xffffff, false);
+    }
+
+    private static Point[] raisedPanel(float w, float h, float r, float z) {
+        var points = profile(w, h, r, z, 0);
+        for (int i = 0; i < points.length; i++) {
+            var p = points[i];
+            points[i] = new Point(p.x(), p.y() + 5, z);
+        }
+        return points;
     }
 
     // Three scalloped FIRE panels wrap around the perimeter. Keeping the UVs
