@@ -20,6 +20,7 @@ import java.util.List;
 final class StrobeModel {
     private final Identifier texture;
     private final float lensY;
+    private final boolean white;
     private static final int SEGMENTS = 24;
     private final DeviceMesh housing = new DeviceMesh();
     private final DeviceMesh optic = new DeviceMesh();
@@ -28,22 +29,30 @@ final class StrobeModel {
 
     StrobeModel(Appliance type) {
         texture = SystemSensor.id("textures/entity/" + type.id + ".png");
-        lensY = switch (type) {
-            case SCRLED -> 0;
+        white = type.white();
+        lensY = switch (type.base) {
+            case SCRLED, PC2RLED, PC2RKLED -> 0;
             case PC2RLED_LF -> -6;
             case P2GRKLED -> -18;
             default -> -15.5f;
         };
-        switch (type) {
+        switch (type.base) {
             case P2RLED, SRLED -> indoorWall();
             case P2GRKLED -> outdoorWall();
-            case SCRLED, PC2RLED_LF -> ceiling(type);
+            case SCRLED, PC2RLED, PC2RLED_LF -> ceiling(type.base);
+            case PC2RKLED -> outdoorCeiling((float) type.width / 2);
+            default -> throw new IllegalArgumentException("Unknown housing " + type.base);
         }
-        lens((float) type.depth, switch (type) {
+        lens((float) type.depth, switch (type.base) {
             case PC2RLED_LF -> 41.3f;
             case P2GRKLED -> 80;
+            case PC2RKLED -> 104;
             default -> 31.8f;
         });
+    }
+
+    private int plastic(int red, int whiteFinish) {
+        return white ? whiteFinish : red;
     }
 
     private void indoorWall() {
@@ -57,14 +66,14 @@ final class StrobeModel {
         Point[] frame = profile(34, 54, 12, 27.5f, 0);
         Point[] bevel = profile(33.5f, 53.2f, 11.5f, 30.7f, 0);
         Point[] grille = profile(32.3f, 52, 10.3f, 31.8f, 0);
-        housing.cap(back, new Point(0, 0, 0), 0x981423, true);
-        housing.band(back, lip, 0xbd1722);
+        housing.cap(back, new Point(0, 0, 0), plastic(0x981423,0xadafaf), true);
+        housing.band(back, lip, plastic(0xbd1722,0xdcdedd));
         sidePanels(lip, sides, false);
-        housing.band(sides, rim, 0xf13c3c);
+        housing.band(sides, rim, plastic(0xf13c3c,0xfffffc));
         housing.band(rim, recess, 0xffffff, true);
         housing.band(recess, frame, 0xffffff, true);
-        housing.band(frame, bevel, 0xa4101a);
-        housing.band(bevel, grille, 0xf64744);
+        housing.band(frame, bevel, plastic(0xa4101a,0xb8bbbd));
+        housing.band(bevel, grille, plastic(0xf64744,0xffffff));
         housing.cap(grille, new Point(0, 0, 31.8f), 0xffffff, false);
     }
 
@@ -96,25 +105,82 @@ final class StrobeModel {
         var bevel = rim(72, z - 3, 1, -1);
         var edge = rim(69.6f, z - 1, 0, -1);
         var grille = rim(67.5f, z, 0, -1);
-        housing.cap(mounting, ceilingPoint(0,0,0), 0xa1181d, true);
-        housing.band(mounting, shoulder, 0xb1141d);
-        for (int i = 0; i < skirt.length; i++) {
-            int j = (i+1) % skirt.length;
-            boolean label = i % 32 >= 8 && i % 32 < 24;
-            housing.quad(shoulder[i], shoulder[j], skirt[j], skirt[i], label ? 0xffffff : 0xe42c30, label);
-        }
-        housing.band(skirt, bevel, 0xcd1a24);
-        housing.band(bevel, edge, 0xf14642);
-        housing.band(edge, grille, 0xe32627);
+        housing.cap(mounting, ceilingPoint(0,0,0), plastic(0xa1181d,0xbcbfbe), true);
+        housing.band(mounting, shoulder, plastic(0xb1141d,0xd0d1cf));
+        firePanels(shoulder, skirt);
+        housing.band(skirt, bevel, plastic(0xcd1a24,0xe8e8e6));
+        housing.band(bevel, edge, plastic(0xf14642,0xffffff));
+        housing.band(edge, grille, plastic(0xe32627,0xf5f6f5));
         housing.cap(grille, ceilingPoint(0,0,z), 0xffffff, false);
         if (low) {
             // AVDS-62202 shows a raised sounder running across the circular grille.
             var foot = bridge(36.7f, 73.3f, 19);
             var wall = bridge(35.8f, 71.7f, 40.25f);
             var face = bridge(34.9f, 70.8f, 41.3f);
-            housing.band(foot, wall, 0xb9151e);
-            housing.band(wall, face, 0xfa5044);
+            housing.band(foot, wall, plastic(0xb9151e,0xcececb));
+            housing.band(wall, face, plastic(0xfa5044,0xffffff));
             housing.cap(face, ceilingPoint(0,0,41.3f), 0xffffff, false);
+        }
+    }
+
+    // Outdoor models ship with the SBBCRL/SBBCWL surface box. The four
+    // conduit panels interrupt its taper. A dark gasket separates it from the face.
+    private void outdoorCeiling(float radius) {
+        var rear = boxRim(79, 0);
+        var body = boxRim(86, 60.5f);
+        var flange = rim(radius, 63.6f, 0, -1);
+        var seal = rim(radius, 69, 0, -1);
+        var lip = rim(radius - .45f, 70, 0, -1);
+        var shoulder = rim(radius - .9f, 72, 0, 10);
+        var skirt = rim(83, 90, 3.2f, 34);
+        var bevel = rim(78, 98.7f, .65f, -1);
+        var edge = rim(73, 103, 0, -1);
+        var face = rim(71.4f, 104, 0, -1);
+        housing.cap(rear, ceilingPoint(0,0,0), plastic(0x97101f, 0xa4a7aa), true);
+        for (int i = 0; i < rear.length; i++) {
+            int j = (i+1) % rear.length;
+            // rim() reaches the first panel centre at 16, then every quarter turn.
+            int k = Math.floorMod(i - 16 + 12, 24) - 12;
+            if (k >= -6 && k < 6) {
+                float u = 201 - 6*k;
+                housing.quad(panel(rear[i],u,49), panel(rear[j],u-6,49),
+                        panel(body[j],u-6,115), panel(body[i],u,115), 0xffffff);
+            } else {
+                housing.quad(rear[i], rear[j], body[j], body[i], plastic(0xc51b25,0xe5e5e2));
+            }
+        }
+        housing.band(body, flange, plastic(0xa0151b,0xb8bab8));
+        housing.band(flange, seal, 0x37363a);
+        housing.band(seal, lip, 0x24242a);
+        housing.band(lip, shoulder, plastic(0xab1820,0xbfc2c2));
+        firePanels(shoulder, skirt);
+        // Continue the face artwork around the two upper screw recesses.
+        housing.band(rim(83, 90, 3.2f, -1), bevel, 0xffffff, true);
+        housing.band(bevel, edge, 0xffffff, true);
+        housing.band(edge, face, plastic(0xf74640,0xfafbf8));
+        housing.cap(face, ceilingPoint(0,0,104), 0xffffff, false);
+    }
+
+    private static Point[] boxRim(float radius, float z) {
+        Point[] points = rim(radius, z, 0, -1);
+        float flat = radius * .924f;
+        for (int i=0; i<points.length; i++) {
+            Point p = points[i];
+            points[i] = ceilingPoint(Math.clamp(p.x(),-flat,flat), Math.clamp(p.y(),-flat,flat), z);
+        }
+        return points;
+    }
+
+    private static Point panel(Point p, float u, float v) {
+        return new Point(p.x(), p.y(), p.z(), u, v);
+    }
+
+    private void firePanels(Point[] shoulder, Point[] skirt) {
+        for (int i = 0; i < skirt.length; i++) {
+            int j = (i+1) % skirt.length;
+            boolean label = i % 32 >= 8 && i % 32 < 24;
+            housing.quad(shoulder[i], shoulder[j], skirt[j], skirt[i],
+                    label ? 0xffffff : plastic(0xe42c30,0xf5f5f3), label);
         }
     }
 
@@ -142,19 +208,19 @@ final class StrobeModel {
         var lip = profile(47.6f, 73.8f, 19, 46.5f, 0);
         var shoulder = profile(46.7f, 72, 18, 65, 1.9f);
         var plate = profile(45.4f, 70.8f, 17, 68, 1.7f);
-        housing.cap(rear, new Point(0,0,0), 0xa0111b, true);
+        housing.cap(rear, new Point(0,0,0), plastic(0xa0111b,0xb4b8bb), true);
         sidePanels(rear, box, true);
-        housing.band(box, seal, 0xb81e20);
+        housing.band(box, seal, plastic(0xb81e20,0xd0d2d2));
         housing.band(seal, gasket, 0x464248);
-        housing.band(gasket, lip, 0x871e21);
+        housing.band(gasket, lip, plastic(0x871e21,0xb9bcbd));
         sidePanels(lip, shoulder, false);
-        housing.band(shoulder, plate, 0xe92d32);
+        housing.band(shoulder, plate, plastic(0xe92d32,0xfafafa));
         housing.cap(plate, new Point(0,0,68,60,75), 0xffffff, false);
         var base = notched(43.2f, 69.8f, 67.8f);
         var rim = notched(42.8f, 69.25f, 78.9f);
         var grille = notched(41.8f, 68.25f, 80);
-        housing.band(base, rim, 0xc5121c);
-        housing.band(rim, grille, 0xff5048);
+        housing.band(base, rim, plastic(0xc5121c,0xdcdedd));
+        housing.band(rim, grille, plastic(0xff5048,0xffffff));
         housing.cap(grille, new Point(0,0,80,60,75), 0xffffff, false);
     }
 
@@ -169,7 +235,7 @@ final class StrobeModel {
                 int v = a.x() < 0 ? right : left;
                 housing.quad(a.label(u), b.label(u), c.label(v), d.label(v), 0xffffff);
             } else {
-                housing.quad(a, b, c, d, box ? 0xc51f25 : 0xe52a2c);
+                housing.quad(a, b, c, d, box ? plastic(0xc51f25,0xe8e9e8) : plastic(0xe52a2c,0xf7f7f5));
             }
         }
     }
@@ -196,8 +262,8 @@ final class StrobeModel {
         Point[] bezel = circle(25.5f, faceZ+.05f, 0);
         Point[] seat = circle(21.2f, faceZ+.044f*height, 0);
         Point[] base = circle(20, faceZ+.11f*height, 0);
-        housing.band(bezel, seat, 0xb9101d);
-        housing.band(seat, base, 0x751422);
+        housing.band(bezel, seat, plastic(0xb9101d,0xe4e5e4));
+        housing.band(seat, base, plastic(0x751422,0x888b90));
         Point[] glass = circle(17.3f, faceZ+.365f*height, 1.9f);
         Point[] prism = circle(13.2f, faceZ+.707f*height, 1.8f);
         Point[] crown = circle(8.4f, faceZ+.913f*height, 0.55f);

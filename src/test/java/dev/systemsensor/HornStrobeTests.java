@@ -25,9 +25,12 @@ public final class HornStrobeTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void wallMount(TestContext test) {
-        checkMount(test, (BlockItem) SystemSensor.P2RLED.asItem(), 5, 5 * 119.4 / 144, 5 * 52.6 / 144);
-        checkMount(test, (BlockItem) SystemSensor.SRLED.asItem(), 5, 5 * 119.4 / 144, 5 * 52.6 / 144);
-        checkMount(test, (BlockItem) SystemSensor.P2GRKLED.asItem(), 5 * 148.0 / 144, 5 * 95.5 / 144, 5 * 94.5 / 144);
+        for (var model : new Appliance[]{Appliance.P2RLED, Appliance.P2WLED, Appliance.SRLED, Appliance.SWLED}) {
+            checkMount(test, (BlockItem) SystemSensor.strobe(model).asItem(), 5, 5 * 119.4 / 144, 5 * 52.6 / 144);
+        }
+        for (var model : new Appliance[]{Appliance.P2GRKLED, Appliance.P2GWKLED}) {
+            checkMount(test, (BlockItem) SystemSensor.strobe(model).asItem(), 5 * 148.0 / 144, 5 * 95.5 / 144, 5 * 94.5 / 144);
+        }
         checkMount(test, SystemSensor.NBG_12LX_ITEM, 5 * 139.7 / 144, 5 * 104.67 / 144, 5 * 35.31 / 144);
         test.complete();
     }
@@ -62,8 +65,15 @@ public final class HornStrobeTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void ceilingMount(TestContext test) {
-        checkCeiling(test, SystemSensor.SCRLED, 173.5, 52.6);
-        checkCeiling(test, SystemSensor.PC2RLED_LF, 172.7, 55.8);
+        for (var model : new Appliance[]{Appliance.SCRLED, Appliance.SCWLED, Appliance.PC2RLED, Appliance.PC2WLED}) {
+            checkCeiling(test, SystemSensor.strobe(model), 173.5, 52.6);
+        }
+        for (var model : new Appliance[]{Appliance.PC2RLED_LF, Appliance.PC2WLED_LF}) {
+            checkCeiling(test, SystemSensor.strobe(model), 172.7, 55.8);
+        }
+        for (var model : new Appliance[]{Appliance.PC2RKLED, Appliance.PC2WKLED}) {
+            checkCeiling(test, SystemSensor.strobe(model), 177.3, 118.4);
+        }
         test.complete();
     }
 
@@ -92,27 +102,39 @@ public final class HornStrobeTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE, batchId = "mixed", tickLimit = 115)
     public void mixedDevices(TestContext test) {
-        BlockPos station = WALL.south();
-        BlockPos[] positions = {WALL.west(), WALL.north(), WALL.down(), WALL.east().down(), WALL.east(2)};
-        test.setBlockState(WALL, Blocks.STONE);
-        test.setBlockState(WALL.east(), Blocks.STONE);
+        BlockPos station = new BlockPos(4,1,2);
+        test.setBlockState(station.north(), Blocks.STONE);
         test.setBlockState(station, SystemSensor.NBG_12LX.getDefaultState().with(FACING, Direction.SOUTH));
-        var blocks = new HornStrobeBlock[]{SystemSensor.P2RLED, SystemSensor.SRLED, SystemSensor.SCRLED,
-                SystemSensor.PC2RLED_LF, SystemSensor.P2GRKLED};
-        Direction[] directions = {Direction.WEST, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.EAST};
-        boolean[] audible = {true,false,false,true,true};
-        for (int i = 0; i < positions.length; i++) {
-            BlockPos pos = positions[i];
-            test.setBlockState(pos, blocks[i].getDefaultState().with(FACING, directions[i]));
+        var positions = new java.util.ArrayList<BlockPos>();
+        int ceiling = 0, wall = 0;
+        for (var block : SystemSensor.STROBES) {
+            var model = block.appliance;
+            BlockPos pos;
+            if (model.ceiling) {
+                pos = new BlockPos(1 + ceiling % 4, 4, 3 + ceiling / 4);
+                test.setBlockState(pos.up(), Blocks.STONE);
+                ceiling++;
+            } else {
+                pos = new BlockPos(1 + wall % 3, 1 + wall / 3, 2);
+                test.setBlockState(pos.north(), Blocks.STONE);
+                wall++;
+            }
+            positions.add(pos);
+            test.setBlockState(pos, block.getDefaultState().with(FACING, Direction.SOUTH));
             test.useBlock(pos);
             test.expectBlockProperty(pos, ACTIVE, true);
             test.expectBlockProperty(pos, LIT, true);
             var entity = test.getWorld().getBlockEntity(test.getAbsolutePos(pos));
-            test.assertTrue(entity.onSyncedBlockEvent(1, 0) == audible[i], "Incorrect audio for " + blocks[i]);
+            boolean audible = switch (model) {
+                case SRLED, SWLED, SCRLED, SCWLED -> false;
+                default -> true;
+            };
+            test.assertTrue(entity.onSyncedBlockEvent(1, 0) == audible, "Incorrect audio for " + model);
             test.useBlock(pos);
             test.expectBlockProperty(pos, ACTIVE, false);
             test.expectBlockProperty(pos, LIT, false);
         }
+        test.assertTrue(wall == 6 && ceiling == 8, "Missing models");
         test.useBlock(station);
         long start = test.getWorld().getTime();
         test.runAtEveryTick(() -> {
@@ -124,6 +146,24 @@ public final class HornStrobeTests implements FabricGameTest {
             }
             if (t == 103) test.complete();
         });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void creativeTab(TestContext test) {
+        var world = test.getWorld();
+        ItemGroups.updateDisplayContext(world.getEnabledFeatures(), true, world.getRegistryManager());
+        var tab = Registries.ITEM_GROUP.get(SystemSensor.id("devices"));
+        test.assertTrue(tab != null && tab.getDisplayStacks().size() == 15, "Expected a 15-item mod tab");
+        test.assertTrue(tab.contains(SystemSensor.NBG_12LX_ITEM.getDefaultStack()), "Missing station");
+        for (var model : Appliance.values()) {
+            var block = SystemSensor.strobe(model);
+            var id = SystemSensor.id(model.id);
+            test.assertTrue(Registries.BLOCK.get(id) == block && Registries.ITEM.get(id) == block.asItem(), "Missing " + id);
+            var stack = block.asItem().getDefaultStack();
+            test.assertTrue(tab.contains(stack), "Missing tab item " + id);
+            test.assertTrue(Registries.ITEM_GROUP.getOrThrow(ItemGroups.SEARCH).contains(stack), "Not searchable " + id);
+        }
+        test.complete();
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 120)
@@ -257,21 +297,5 @@ public final class HornStrobeTests implements FabricGameTest {
                 });
             }
         });
-    }
-
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void creativeTab(TestContext test) {
-        var world = test.getWorld();
-        ItemGroups.updateDisplayContext(world.getEnabledFeatures(), true, world.getRegistryManager());
-        var tab = Registries.ITEM_GROUP.get(SystemSensor.id("devices"));
-        test.assertTrue(tab != null && tab.getDisplayStacks().size() == 6, "Wrong tab contents");
-        for (var item : Registries.ITEM) {
-            if (!Registries.ITEM.getId(item).getNamespace().equals("systemsensor")) continue;
-            var stack = item.getDefaultStack();
-            test.assertTrue(tab.contains(stack), "Missing item " + item);
-            test.assertTrue(Registries.ITEM_GROUP.getOrThrow(ItemGroups.REDSTONE).contains(stack), "Lost Redstone entry");
-            test.assertTrue(Registries.ITEM_GROUP.getOrThrow(ItemGroups.SEARCH).contains(stack), "Not searchable");
-        }
-        test.complete();
     }
 }

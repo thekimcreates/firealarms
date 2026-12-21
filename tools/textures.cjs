@@ -8,6 +8,7 @@ const gradient = (name, kind, colors) => `<${kind}Gradient id="${name}" x2="0" y
     `</${kind}Gradient>`;
 const defs = "<defs>" +
     gradient("red","linear",[[0,"#f24c46"],[.15,"#db1f28"],[.67,"#cc1322"],[1,"#ac101b"]]) +
+    gradient("white","linear",[[0,"#ffffff"],[.15,"#f5f6f7"],[.67,"#eff1f2"],[1,"#d5d9dd"]]) +
     gradient("glass","radial",[[0,"#fefbdb"],[.41,"#f3e4d0"],[.47,"#756066"],[.53,"#fff"],[.61,"#942f28"],
         [.66,"#f9ffff"],[.78,"#d9e2e5"],[.83,"#5d4a47"],[.89,"#c8bfc1"],[.97,"#645253"],[1,"#3c2120"]]) +
     gradient("prism","linear",[[0,"#b9adaf"],[.07,"#fff"],[.24,"#abb7c0"],[.33,"#f9feff"],[.68,"#fdfbf4"],[.9,"#9e9ca1"],[1,"#fff"]]) +
@@ -99,19 +100,25 @@ function outdoor() {
     return face;
 }
 
-function ceiling(low) {
-    let plate=circle(0,0,79,'url(#red)')+circle(0,0,66,'#ee4139')+circle(0,0,64.9,'url(#red)');
+function ceiling(model) {
+    const low = model==='low';
+    const weather = model==='outdoor';
+    const edge = weather ? 70.5 : 66;
+    let plate=circle(0,0,87,'url(#red)')+circle(0,0,edge,'#ee4139')+circle(0,0,edge-1.1,'url(#red)');
     // Staggered, tangential slots run in concentric rings.
-    for(let ring=0;ring<13;ring++){
+    for(let ring=0;ring<(weather ? 15 : 13);ring++){
         const r=28.5+ring*2.86;
         const n=Math.round(2*Math.PI*r/6.7);
         for(let k=0;k<n;k++){
             let angle=(k+(ring%2)*.5)*2*Math.PI/n;
             const x=r*Math.sin(angle), y=-r*Math.cos(angle);
             if (low ? Math.abs(x)<37 : Math.hypot(x,y-54)<6.5 || Math.hypot(x+15,y-35)<6) continue;
+            // The standard sounder vents through a patch of the circular grille.
+            const horn = model==='horn' && Math.hypot(x*.87,y+44)<(y<-53 ? 17 : 18);
+            const open = horn || (weather && Math.hypot(x,y+47)<17.3);
             plate+=`<g transform="rotate(${angle*180/Math.PI}) translate(0 ${-r})">`+
                 rect(-2.68,-.88,5.36,2.08,.93,'#fb6651')+rect(-2.68,-1.15,5.36,1.9,.92,'#8f1019')+
-                rect(-2.44,-.6,4.88,1.27,.62,low?'#ac1620':'#de3133')+'</g>';
+                rect(-2.44,-.6,4.88,open?1.63:1.27,.62,open?'#1c0b12':low?'#ac1620':'#de3133')+'</g>';
         }
     }
     if (low) {
@@ -126,28 +133,76 @@ function ceiling(low) {
         }
         plate+=port(-31.4,-50)+port(31.4,-50)+screw(0,53)+indicator(-14,36)+
             label(0,-62.7,4.4,'520 Hz','#ff6254')+label(0,-63.1,4.4,'520 Hz','#990f19');
+    } else if (weather) {
+        // Three fasteners with two access wells on the sloped shoulder.
+        for (const x of [-67,67]) {
+            plate+=circle(x,-38.5,6.1,'#fb6651')+circle(x,-39,6,'#730a11')+
+                circle(x,-39.7,5.25,'#420810')+screw(x,-37.9);
+        }
+        plate+=screw(0,54)+indicator(-15,35);
     } else {
         plate+=port(-32,-56)+port(-4,-64)+screw(0,54)+indicator(-15,35);
     }
     let art = '<g transform="translate(60 60) scale(.66)">'+plate+'</g>';
     art += rect(179,9,68,26,0,'#d51d25')+label(213,29.1,20.5,'F I R E','#fff8ed',.411);
+    if (weather) {
+        // Side of the outdoor surface box, with a round knockout and cable tab.
+        art+=rect(163,47,76,70,0,'url(#red)')+circle(201,73.5,13.7,'#f44239')+
+             circle(201,73,13.1,'#8a1016')+circle(201,73.5,12.2,'#ce1522')+
+             circle(201,73.5,10.7,'#8a1016')+circle(201,74,10,'#ce1522')+
+             rect(222,47,13.6,13,1.5,'#8a1016')+rect(223.4,47,11,11.6,1,'#ea2d31')+
+             rect(224.5,47,9,10,1,'#c7161a');
+    }
     return art;
 }
 
-const atlas = art => art + `<g transform="translate(152 24)">${lens}</g>` +
-    rect(126,54,19,68,0,"#d61924")+letters+rect(127,127,130,130,0,"black")+circle(192,192,63,"url(#flare)")+rect(246,0,10,10,0,"white");
+// Diffuse colors for the white moulding, its shadows, metal fasteners and red
+// markings. Apply to housing paths only. The optic, LED and flash stay unchanged.
+const whiteFinish = {
+    '#fff6ec':'#bf0d1e', '#fff8ed':'#c90b20', '#d61924':'#f4f5f5', '#d51d25':'#f4f5f5',
+    '#ec5551':'#ffffff', '#4f0b14':'#535354', '#9a111a':'#bfc3c5', '#1c0b12':'#17181a',
+    '#e04a43':'#fafbfc', '#99101b':'#a9afaf', '#c31622':'#e4e7e9', '#ec4142':'#ffffff',
+    '#ed534d':'#ffffff', '#96131b':'#adb1b2', '#45090f':'#37393c', '#d64342':'#d5dada',
+    '#881019':'#a6abaf', '#8b1017':'#a3a7aa', '#590a15':'#61696d', '#a2413d':'#b4babb',
+    '#463236':'#414446', '#f7604d':'#ffffff', '#790c12':'#a8adae', '#481016':'#565a5c',
+    '#b85246':'#bcc2c2', '#381b1a':'#51555a', '#90141a':'#adb3b6', '#fa5340':'#ffffff',
+    '#a30e16':'#b7bcbf', '#510a11':'#41444a', '#a00f19':'#b9bec0', '#850d12':'#b4b8b9',
+    '#921117':'#bfc4c7', '#e32d30':'#ebeeef', '#a7111d':'#b2b7ba', '#f44239':'#ffffff',
+    '#8a1016':'#b5b9bd', '#ce1522':'#ecedef', '#9f0b17':'#b3b9b9', '#ea2d31':'#fcfcfc',
+    '#c7161a':'#e8ebed', '#ee4139':'#ffffff', '#fb6651':'#ffffff', '#8f1019':'#bec2c5',
+    '#ac1620':'#d0d3d4', '#de3133':'#fbfcfc', '#aa1218':'#b7bbbc', '#ff6254':'#ffffff',
+    '#990f19':'#959b9d', '#730a11':'#8e979b', '#420810':'#4f5559'
+};
+function atlas(art,white) {
+    let plastic = art + rect(126,54,19,68,0,'#d61924') + letters;
+    if (white) plastic = plastic.replaceAll('url(#red)','url(#white)')
+            .replace(/#[a-f0-9]{6}/gi, hex => whiteFinish[hex] ?? hex);
+    return plastic + `<g transform="translate(152 24)">${lens}</g>` +
+        rect(127,127,130,130,0,'black')+circle(192,192,63,'url(#flare)')+rect(246,0,10,10,0,'white');
+}
 const icon = rect(0,0,158,158,24,"#301117") + '<g transform="translate(19 7)">' +
     rect(0,0,120,144,21,"#f12d32") + '<g transform="translate(8 6) scale(.864 .91)">' +
     rect(0,0,120,144,20,"#bf121c")+'<clipPath id="face"><rect x="20" y="10" width="80" height="124" rx="14"/></clipPath>'+
     '<g clip-path="url(#face)">'+front+'</g>'+circle(60,87.5,25,"#ab131c")+
     `<g transform="translate(60 87.5)">${lens}</g>`+
     `<g transform="translate(-126 -16)">${letters}</g><g transform="translate(-25 -16)">${letters}</g></g></g>`;
-Promise.all([
-    render(atlas(front),"0 0 256 256",1024,"textures/entity/p2rled.png"),
-    render(atlas(wall(false)),"0 0 256 256",1024,"textures/entity/srled.png"),
-    render(atlas(outdoor()),"0 0 256 256",1280,"textures/entity/p2grkled.png"),
-    render(atlas(ceiling(false)),"0 0 256 256",1536,"textures/entity/scrled.png"),
-    render(atlas(ceiling(true)),"0 0 256 256",1536,"textures/entity/pc2rled_lf.png"),
-    render(icon,"0 0 158 158",128,"icon.png"),
-    render(rect(0,0,16,16,0,"url(#red)"),"0 0 16 16",16,"textures/block/red_housing.png")
-]).catch(e => {console.error(e); process.exitCode=1;});
+async function main() {
+    const devices = [
+        ['p2rled', 'p2wled', front, 1024],
+        ['srled', 'swled', wall(false), 1024],
+        ['p2grkled', 'p2gwkled', outdoor(), 1280],
+        ['scrled', 'scwled', ceiling('strobe'), 1536],
+        ['pc2rled', 'pc2wled', ceiling('horn'), 1536],
+        ['pc2rkled', 'pc2wkled', ceiling('outdoor'), 1536],
+        ['pc2rled_lf', 'pc2wled_lf', ceiling('low'), 1536]
+    ];
+    for (const [red,white,art,size] of devices) {
+        await render(atlas(art,false),'0 0 256 256',size,`textures/entity/${red}.png`);
+        await render(atlas(art,true),'0 0 256 256',size,`textures/entity/${white}.png`);
+    }
+    await render(icon,'0 0 158 158',128,'icon.png');
+    for (const color of ['red','white']) {
+        await render(rect(0,0,16,16,0,`url(#${color})`),'0 0 16 16',16,`textures/block/${color}_housing.png`);
+    }
+}
+main().catch(e => { console.error(e); process.exitCode=1; });

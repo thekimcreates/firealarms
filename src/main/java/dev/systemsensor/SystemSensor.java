@@ -2,7 +2,6 @@ package dev.systemsensor;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -11,7 +10,7 @@ import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroups;
+import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.registry.Registries;
@@ -20,6 +19,7 @@ import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
 
+import java.util.EnumMap;
 import java.util.List;
 
 public final class SystemSensor implements ModInitializer {
@@ -33,18 +33,25 @@ public final class SystemSensor implements ModInitializer {
     }
 
     private static HornStrobeBlock register(Appliance type) {
-        var settings = housing().luminance(state -> state.get(HornStrobeBlock.LIT) ? 14 : 0);
+        var settings = housing().mapColor(type.white() ? MapColor.WHITE : MapColor.RED)
+                .luminance(state -> state.get(HornStrobeBlock.LIT) ? 14 : 0);
         var block = Registry.register(Registries.BLOCK, id(type.id), new HornStrobeBlock(settings, type));
         Registry.register(Registries.ITEM, id(type.id), new BlockItem(block, new Item.Settings()));
         return block;
     }
 
-    public static final HornStrobeBlock P2RLED = register(Appliance.P2RLED);
-    public static final HornStrobeBlock SRLED = register(Appliance.SRLED);
-    public static final HornStrobeBlock SCRLED = register(Appliance.SCRLED);
-    public static final HornStrobeBlock PC2RLED_LF = register(Appliance.PC2RLED_LF);
-    public static final HornStrobeBlock P2GRKLED = register(Appliance.P2GRKLED);
-    public static final List<HornStrobeBlock> STROBES = List.of(P2RLED, SRLED, SCRLED, PC2RLED_LF, P2GRKLED);
+    private static final EnumMap<Appliance, HornStrobeBlock> BLOCKS = new EnumMap<>(Appliance.class);
+    static {
+        for (var model : Appliance.values()) BLOCKS.put(model, register(model));
+    }
+
+    public static HornStrobeBlock strobe(Appliance model) {
+        return BLOCKS.get(model);
+    }
+
+    public static final List<HornStrobeBlock> STROBES = List.copyOf(BLOCKS.values());
+    public static final HornStrobeBlock P2RLED = strobe(Appliance.P2RLED);
+
     // Keep the original block entity ID for existing worlds. Each block determines its model and tone.
     public static final BlockEntityType<HornStrobeEntity> STROBE_ENTITY = Registry.register(
             Registries.BLOCK_ENTITY_TYPE, id("p2rled"),
@@ -68,13 +75,9 @@ public final class SystemSensor implements ModInitializer {
                 .displayName(Text.translatable("itemGroup.systemsensor.devices"))
                 .icon(() -> new ItemStack(P2RLED))
                 .entries((context, entries) -> {
-                    for (var block : STROBES) entries.add(block);
+                    // With the station first, four ceiling pairs fit the first row.
                     entries.add(NBG_12LX_ITEM);
+                    for (var block : STROBES) entries.add(block);
                 }).build());
-        // Retain the original Redstone Blocks entries for this release.
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.REDSTONE).register(entries -> {
-            for (var block : STROBES) entries.add(block);
-            entries.add(NBG_12LX_ITEM);
-        });
     }
 }
