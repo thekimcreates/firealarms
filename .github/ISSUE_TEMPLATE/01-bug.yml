@@ -1,0 +1,75 @@
+name: Bug report
+description: Report a crash, a placement problem or a device that behaves unexpectedly.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [troubleshooting](https://github.com/thekimcreates/Fire-Alarms/blob/main/wiki/Troubleshooting.md) and [existing reports](https://github.com/thekimcreates/Fire-Alarms/issues) first. Issues are public. Remove names, server addresses, access tokens and other private information from logs and screenshots.
+  - type: dropdown
+    id: version
+    attributes:
+      label: Fire Alarms version
+      options:
+        - "1.4.0"
+        - "1.3.0"
+        - "1.2.0"
+        - "1.1.0"
+        - "1.0.0"
+        - Other or development build
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Minecraft, Fabric Loader and Fabric API versions
+      placeholder: "1.21.1, Loader 0.16.14, API 0.116.12+1.21.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: world
+    attributes:
+      label: Where did you see it?
+      options:
+        - Singleplayer
+        - Multiplayer or LAN
+        - Both
+        - During startup
+    validations:
+      required: true
+  - type: input
+    id: models
+    attributes:
+      label: Affected devices
+      placeholder: "For example, FSP-951 and P2WLED-LF"
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Include mounting surfaces, block distances and the sequence of clicks or events.
+      placeholder: |
+        1. Mount an FSP-951 under a stone block.
+        2. Place a lit campfire three blocks below it.
+        3. Extinguish the campfire.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: You can attach a screenshot of the setup here.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Other mods and relevant log lines
+      description: Paste a short, reviewed excerpt from logs/latest.log or the crash report. Leave out private details.
+      render: text

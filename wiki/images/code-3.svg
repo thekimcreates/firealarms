@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="397" viewBox="0 0 1000 397" role="img" aria-labelledby="title desc">
+<title id="title">Code 3 horn and strobe timing</title>
+<desc id="desc">Three half-second horn bursts start at 0, 1 and 2 seconds. The strobe flashes at 0, 1, 2 and 3 seconds.</desc>
+<rect x="0" y="0" width="1000" height="397" rx="18" fill="#101b2a" />
+<g font-family="DejaVu Sans,Arial,sans-serif">
+<text x="36" y="51" fill="#f5f7fa" font-size="32" font-weight="700" text-anchor="start">Code 3</text>
+<text x="962" y="48" fill="#b7c6d7" font-size="21" font-weight="400" text-anchor="end">One cycle  /  4 seconds</text>
+<path d="M36 76L964 76" fill="none" stroke="#3a4a60" stroke-width="1"/>
+<text x="36" y="158" fill="#ff7364" font-size="23" font-weight="700" text-anchor="start">Horn</text>
+<text x="36" y="238" fill="#64e1c3" font-size="23" font-weight="700" text-anchor="start">Strobe</text>
+<path d="M164 110L164 270" fill="none" stroke="#455770" stroke-width="1.5"/>
+<text x="164" y="302" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="middle">0 s</text>
+<path d="M260 110L260 270" fill="none" stroke="#243449" stroke-width="1.5"/>
+<path d="M356 110L356 270" fill="none" stroke="#455770" stroke-width="1.5"/>
+<text x="356" y="302" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="middle">1 s</text>
+<path d="M452 110L452 270" fill="none" stroke="#243449" stroke-width="1.5"/>
+<path d="M548 110L548 270" fill="none" stroke="#455770" stroke-width="1.5"/>
+<text x="548" y="302" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="middle">2 s</text>
+<path d="M644 110L644 270" fill="none" stroke="#243449" stroke-width="1.5"/>
+<path d="M740 110L740 270" fill="none" stroke="#455770" stroke-width="1.5"/>
+<text x="740" y="302" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="middle">3 s</text>
+<path d="M836 110L836 270" fill="none" stroke="#243449" stroke-width="1.5"/>
+<path d="M932 110L932 270" fill="none" stroke="#455770" stroke-width="1.5"/>
+<text x="932" y="302" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="middle">4 s</text>
+<rect x="164" y="126" width="768" height="46" rx="5" fill="#26354a" />
+<rect x="164" y="126" width="96" height="46" rx="5" fill="#ff7364" />
+<text x="212" y="156" fill="#101b2a" font-size="19" font-weight="700" text-anchor="middle">0.5 s</text>
+<rect x="356" y="126" width="96" height="46" rx="5" fill="#ff7364" />
+<text x="404" y="156" fill="#101b2a" font-size="19" font-weight="700" text-anchor="middle">0.5 s</text>
+<rect x="548" y="126" width="96" height="46" rx="5" fill="#ff7364" />
+<text x="596" y="156" fill="#101b2a" font-size="19" font-weight="700" text-anchor="middle">0.5 s</text>
+<rect x="164" y="206" width="768" height="46" rx="5" fill="#26354a" />
+<rect x="164" y="206" width="19.2" height="46" rx="5" fill="#64e1c3" />
+<rect x="356" y="206" width="19.2" height="46" rx="5" fill="#64e1c3" />
+<rect x="548" y="206" width="19.2" height="46" rx="5" fill="#64e1c3" />
+<rect x="740" y="206" width="19.2" height="46" rx="5" fill="#64e1c3" />
+<text x="788" y="156" fill="#b7c6d7" font-size="20" font-weight="700" text-anchor="middle">1.5 s pause</text>
+<text x="36" y="361" fill="#f5f7fa" font-size="21" font-weight="400" text-anchor="start">Each flash lasts 0.1 seconds. The fourth flash lands in the pause.</text>
+</g>
+</svg>

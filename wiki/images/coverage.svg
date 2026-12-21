@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="548" viewBox="0 0 1000 548" role="img" aria-labelledby="title desc">
+<title id="title">Five-block detector coverage</title>
+<desc id="desc">A vertical cross-section through the detector. A is exactly five blocks from the head. B is beyond five blocks. Blocks above the head are excluded.</desc>
+<rect x="0" y="0" width="1000" height="548" rx="18" fill="#101b2a" />
+<g font-family="DejaVu Sans,Arial,sans-serif">
+<text x="36" y="51" fill="#f5f7fa" font-size="32" font-weight="700" text-anchor="start">Detector coverage</text>
+<text x="962" y="48" fill="#b7c6d7" font-size="21" font-weight="400" text-anchor="end">Side view  /  1 square = 1 block</text>
+<path d="M36 76L964 76" fill="none" stroke="#3a4a60" stroke-width="1"/>
+<text x="355" y="117" fill="#b7c6d7" font-size="20" font-weight="700" text-anchor="middle">Horizontal offset</text>
+<text x="100" y="153" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="middle">−5</text>
+<rect x="78" y="170" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="100" cy="192" r="3.6" fill="#64e1c3"/>
+<text x="56" y="199" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="end">0</text>
+<rect x="78" y="221" width="44" height="44" rx="5" fill="#26354a" />
+<text x="56" y="250" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="end">1</text>
+<rect x="78" y="272" width="44" height="44" rx="5" fill="#26354a" />
+<text x="56" y="301" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="end">2</text>
+<rect x="78" y="323" width="44" height="44" rx="5" fill="#26354a" />
+<text x="56" y="352" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="end">3</text>
+<rect x="78" y="374" width="44" height="44" rx="5" fill="#26354a" />
+<text x="56" y="403" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="end">4</text>
+<rect x="78" y="425" width="44" height="44" rx="5" fill="#26354a" />
+<text x="56" y="454" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="end">5</text>
+<text x="151" y="153" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="middle">−4</text>
+<rect x="129" y="170" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="151" cy="192" r="3.6" fill="#64e1c3"/>
+<rect x="129" y="221" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="151" cy="243" r="3.6" fill="#64e1c3"/>
+<rect x="129" y="272" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="151" cy="294" r="3.6" fill="#64e1c3"/>
+<rect x="129" y="323" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="151" cy="345" r="3.6" fill="#64e1c3"/>
+<rect x="129" y="374" width="44" height="44" rx="5" fill="#26354a" />
+<rect x="129" y="425" width="44" height="44" rx="5" fill="#26354a" />
+<text x="202" y="153" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="middle">−3</text>
+<rect x="180" y="170" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="202" cy="192" r="3.6" fill="#64e1c3"/>
+<rect x="180" y="221" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="202" cy="243" r="3.6" fill="#64e1c3"/>
+<rect x="180" y="272" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="202" cy="294" r="3.6" fill="#64e1c3"/>
+<rect x="180" y="323" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="202" cy="345" r="3.6" fill="#64e1c3"/>
+<rect x="180" y="374" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="202" cy="396" r="3.6" fill="#64e1c3"/>
+<rect x="180" y="425" width="44" height="44" rx="5" fill="#26354a" />
+<text x="253" y="153" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="middle">−2</text>
+<rect x="231" y="170" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="253" cy="192" r="3.6" fill="#64e1c3"/>
+<rect x="231" y="221" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="253" cy="243" r="3.6" fill="#64e1c3"/>
+<rect x="231" y="272" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="253" cy="294" r="3.6" fill="#64e1c3"/>
+<rect x="231" y="323" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="253" cy="345" r="3.6" fill="#64e1c3"/>
+<rect x="231" y="374" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="253" cy="396" r="3.6" fill="#64e1c3"/>
+<rect x="231" y="425" width="44" height="44" rx="5" fill="#26354a" />
+<text x="304" y="153" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="middle">−1</text>
+<rect x="282" y="170" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="304" cy="192" r="3.6" fill="#64e1c3"/>
+<rect x="282" y="221" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="304" cy="243" r="3.6" fill="#64e1c3"/>
+<rect x="282" y="272" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="304" cy="294" r="3.6" fill="#64e1c3"/>
+<rect x="282" y="323" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="304" cy="345" r="3.6" fill="#64e1c3"/>
+<rect x="282" y="374" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="304" cy="396" r="3.6" fill="#64e1c3"/>
+<rect x="282" y="425" width="44" height="44" rx="5" fill="#26354a" />
+<text x="355" y="153" fill="#f5f7fa" font-size="19" font-weight="700" text-anchor="middle">0</text>
+<rect x="333" y="170" width="44" height="44" rx="5" fill="#f5f7fa" />
+<rect x="338" y="183" width="34" height="6" rx="2" fill="#101b2a" />
+<rect x="342" y="190" width="26" height="7" rx="2" fill="#101b2a" />
+<rect x="345" y="198" width="20" height="4" rx="2" fill="#101b2a" />
+<rect x="333" y="221" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="355" cy="243" r="3.6" fill="#64e1c3"/>
+<rect x="333" y="272" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="355" cy="294" r="3.6" fill="#64e1c3"/>
+<rect x="333" y="323" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="355" cy="345" r="3.6" fill="#64e1c3"/>
+<rect x="333" y="374" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="355" cy="396" r="3.6" fill="#64e1c3"/>
+<rect x="333" y="425" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="355" cy="447" r="3.6" fill="#64e1c3"/>
+<text x="406" y="153" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="middle">1</text>
+<rect x="384" y="170" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="406" cy="192" r="3.6" fill="#64e1c3"/>
+<rect x="384" y="221" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="406" cy="243" r="3.6" fill="#64e1c3"/>
+<rect x="384" y="272" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="406" cy="294" r="3.6" fill="#64e1c3"/>
+<rect x="384" y="323" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="406" cy="345" r="3.6" fill="#64e1c3"/>
+<rect x="384" y="374" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="406" cy="396" r="3.6" fill="#64e1c3"/>
+<rect x="384" y="425" width="44" height="44" rx="5" fill="#26354a" />
+<text x="457" y="153" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="middle">2</text>
+<rect x="435" y="170" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="457" cy="192" r="3.6" fill="#64e1c3"/>
+<rect x="435" y="221" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="457" cy="243" r="3.6" fill="#64e1c3"/>
+<rect x="435" y="272" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="457" cy="294" r="3.6" fill="#64e1c3"/>
+<rect x="435" y="323" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="457" cy="345" r="3.6" fill="#64e1c3"/>
+<rect x="435" y="374" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="457" cy="396" r="3.6" fill="#64e1c3"/>
+<rect x="435" y="425" width="44" height="44" rx="5" fill="#26354a" />
+<text x="508" y="153" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="middle">3</text>
+<rect x="486" y="170" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="508" cy="192" r="3.6" fill="#64e1c3"/>
+<rect x="486" y="221" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="508" cy="243" r="3.6" fill="#64e1c3"/>
+<rect x="486" y="272" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="508" cy="294" r="3.6" fill="#64e1c3"/>
+<rect x="486" y="323" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="508" cy="345" r="3.6" fill="#64e1c3"/>
+<rect x="486" y="374" width="44" height="44" rx="5" fill="#64e1c3" />
+<text x="508" y="404" fill="#101b2a" font-size="23" font-weight="700" text-anchor="middle">A</text>
+<rect x="486" y="425" width="44" height="44" rx="5" fill="#26354a" />
+<text x="559" y="153" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="middle">4</text>
+<rect x="537" y="170" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="559" cy="192" r="3.6" fill="#64e1c3"/>
+<rect x="537" y="221" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="559" cy="243" r="3.6" fill="#64e1c3"/>
+<rect x="537" y="272" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="559" cy="294" r="3.6" fill="#64e1c3"/>
+<rect x="537" y="323" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="559" cy="345" r="3.6" fill="#64e1c3"/>
+<rect x="537" y="374" width="44" height="44" rx="5" fill="#ff7364" />
+<text x="559" y="404" fill="#101b2a" font-size="23" font-weight="700" text-anchor="middle">B</text>
+<rect x="537" y="425" width="44" height="44" rx="5" fill="#26354a" />
+<text x="610" y="153" fill="#b7c6d7" font-size="19" font-weight="400" text-anchor="middle">5</text>
+<rect x="588" y="170" width="44" height="44" rx="5" fill="#276257" />
+<circle cx="610" cy="192" r="3.6" fill="#64e1c3"/>
+<rect x="588" y="221" width="44" height="44" rx="5" fill="#26354a" />
+<rect x="588" y="272" width="44" height="44" rx="5" fill="#26354a" />
+<rect x="588" y="323" width="44" height="44" rx="5" fill="#26354a" />
+<rect x="588" y="374" width="44" height="44" rx="5" fill="#26354a" />
+<rect x="588" y="425" width="44" height="44" rx="5" fill="#26354a" />
+<text x="40" y="514" fill="#b7c6d7" font-size="19" font-weight="700" text-anchor="start">↓  Blocks down</text>
+<path d="M667 108L667 502" fill="none" stroke="#3a4a60" stroke-width="1"/>
+<rect x="699" y="110" width="19" height="19" rx="4" fill="#f5f7fa" />
+<text x="734" y="125" fill="#f5f7fa" font-size="20" font-weight="400" text-anchor="start">Detector</text>
+<rect x="699" y="153" width="19" height="19" rx="4" fill="#64e1c3" />
+<text x="734" y="168" fill="#f5f7fa" font-size="20" font-weight="400" text-anchor="start">Inside radius</text>
+<rect x="699" y="196" width="19" height="19" rx="4" fill="#627593" />
+<text x="734" y="211" fill="#f5f7fa" font-size="20" font-weight="400" text-anchor="start">Outside radius</text>
+<path d="M699 248L960 248" fill="none" stroke="#3a4a60" stroke-width="1"/>
+<rect x="699" y="283" width="34" height="34" rx="5" fill="#64e1c3" />
+<text x="716" y="307" fill="#101b2a" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<text x="745" y="307" fill="#f5f7fa" font-size="20" font-weight="700" text-anchor="start">3 across, 4 down</text>
+<text x="745" y="342" fill="#64e1c3" font-size="20" font-weight="400" text-anchor="start">Exactly in range</text>
+<rect x="699" y="399" width="34" height="34" rx="5" fill="#ff7364" />
+<text x="716" y="423" fill="#101b2a" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<text x="745" y="423" fill="#f5f7fa" font-size="20" font-weight="700" text-anchor="start">4 across, 4 down</text>
+<text x="745" y="458" fill="#ff7364" font-size="20" font-weight="400" text-anchor="start">Out of range</text>
+</g>
+</svg>

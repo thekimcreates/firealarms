@@ -1,0 +1,40 @@
+name: Device or feature request
+description: Suggest a model, finish, sound or new interaction for Fire Alarms.
+title: "[Request] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Browse the [device catalog](https://github.com/thekimcreates/Fire-Alarms/blob/main/wiki/Device-catalog.md) and [existing requests](https://github.com/thekimcreates/Fire-Alarms/issues?q=is%3Aissue+label%3Aenhancement) before submitting.
+  - type: dropdown
+    id: category
+    attributes:
+      label: What would you like to see?
+      options:
+        - Horn, sounder or strobe
+        - Pull station, detector or control
+        - New finish or mounting option
+        - Game mechanics or accessibility
+        - Documentation or other improvement
+    validations:
+      required: true
+  - type: input
+    id: idea
+    attributes:
+      label: Model number or feature name
+      placeholder: "Include the manufacturer and model for a device."
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: How would it work in Minecraft?
+      description: Explain how you would place, activate or use it in a build, and what it would add.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Public references or sketches
+      description: Links to product pages, data sheets or your own sketches are helpful. Keep private information out of your post.
