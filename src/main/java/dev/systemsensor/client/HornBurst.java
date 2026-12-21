@@ -19,7 +19,7 @@ public final class HornBurst extends MovingSoundInstance {
         super(SystemSensor.HORN, SoundCategory.BLOCKS, SoundInstance.createRandom());
         this.alarm = alarm;
         Vec3d source = alarm.getPos().toCenterPos()
-                .offset(alarm.getCachedState().get(HornStrobeBlock.FACING), -0.46);
+                .offset(alarm.getCachedState().get(HornStrobeBlock.FACING), -0.43);
         x = source.x;
         y = source.y;
         z = source.z;

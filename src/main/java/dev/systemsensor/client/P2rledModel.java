@@ -7,7 +7,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
-import org.joml.Vector3f;
+import dev.systemsensor.client.DeviceMesh.Point;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,10 +20,10 @@ final class P2rledModel {
     private static final Identifier TEXTURE = SystemSensor.id("textures/entity/p2rled.png");
     private static final float LENS_Y = -15.5f;
     private static final int SEGMENTS = 24;
-    private final Mesh housing = new Mesh();
-    private final Mesh optic = new Mesh();
-    private final Mesh illuminated = new Mesh();
-    private final Mesh glow = new Mesh();
+    private final DeviceMesh housing = new DeviceMesh();
+    private final DeviceMesh optic = new DeviceMesh();
+    private final DeviceMesh illuminated = new DeviceMesh();
+    private final DeviceMesh glow = new DeviceMesh();
 
     P2rledModel() {
         // Drawing A0613-00. Sections follow the back lip, the two FIRE panels,
@@ -41,10 +41,10 @@ final class P2rledModel {
         for (int i = 0; i < lip.length; i++) {
             int j = (i+1) % lip.length;
             Point a = lip[i], b = lip[j], c = sides[j], d = sides[i];
-            if (a.y * b.y < 0) {
+            if (a.y() * b.y() < 0) {
                 // Both labels read from top to bottom, including on the reverse bevel.
-                int u1 = a.x < 0 ? 126 : 144;
-                int u2 = a.x < 0 ? 144 : 126;
+                int u1 = a.x() < 0 ? 126 : 144;
+                int u2 = a.x() < 0 ? 144 : 126;
                 housing.quad(a.label(u1), b.label(u1), c.label(u2), d.label(u2), 0xffffff);
             } else {
                 housing.quad(a, b, c, d, 0xdf2530);
@@ -67,7 +67,7 @@ final class P2rledModel {
         Point[] prism = circle(13.2f, 46.5f, 1.8f);
         Point[] crown = circle(8.4f, 50.8f, 0.55f);
         Point[] tip = circle(4.8f, 52.6f, 0);
-        for (Mesh mesh : List.of(optic, illuminated)) {
+        for (DeviceMesh mesh : List.of(optic, illuminated)) {
             boolean clear = mesh == optic;
             mesh.band(base, glass, 0xffffff, clear);
             mesh.band(glass, prism, 0xffffff, clear);
@@ -118,69 +118,5 @@ final class P2rledModel {
             ring[i] = new Point(x, y + LENS_Y, z, 152 + x, 24 - y);
         }
         return ring;
-    }
-
-    private record Point(float x, float y, float z, float u, float v) {
-        Point(float x, float y, float z) {
-            this(x, y, z, 60 + x, 72 - y);
-        }
-
-        Point label(int horizontal) {
-            return new Point(x, y, z, horizontal, 87.5f - y * 0.93f);
-        }
-
-        Vector3f minus(Point p) {
-            return new Vector3f(x - p.x, y - p.y, z - p.z);
-        }
-    }
-
-    private record Vertex(Point p, int color, Vector3f normal) {}
-
-    private static final class Mesh {
-        private final List<Vertex> vertices = new ArrayList<>();
-
-        void band(Point[] a, Point[] b, int color) {
-            band(a, b, color, false);
-        }
-
-        void band(Point[] a, Point[] b, int color, boolean textured) {
-            for (int i = 0; i < a.length; i++) {
-                int j = (i+1) % a.length;
-                quad(a[i], a[j], b[j], b[i], color, textured);
-            }
-        }
-
-        void cap(Point[] rim, Point center, int color, boolean back) {
-            cap(rim, center, color, back, !back);
-        }
-
-        void cap(Point[] rim, Point center, int color, boolean back, boolean textured) {
-            for (int i = 0; i < rim.length; i++) {
-                Point a = rim[i], b = rim[(i+1) % rim.length];
-                quad(center, back ? b : a, back ? a : b, center, color, textured);
-            }
-        }
-
-        void quad(Point a, Point b, Point c, Point d, int color) {
-            quad(a, b, c, d, color, true);
-        }
-
-        void quad(Point a, Point b, Point c, Point d, int color, boolean textured) {
-            Vector3f normal = b.minus(a).cross(c.minus(a)).normalize();
-            for (Point point : List.of(a, b, c, d)) {
-                // A white swatch in the atlas supplies unprinted, vertex-coloured plastic.
-                Point p = textured ? point : new Point(point.x, point.y, point.z, 250, 5);
-                vertices.add(new Vertex(p, 0xff000000 | color, normal));
-            }
-        }
-
-        void draw(MatrixStack.Entry pose, VertexConsumer buffer, int light, int overlay) {
-            for (Vertex vertex : vertices) {
-                Point p = vertex.p;
-                Vector3f n = vertex.normal;
-                buffer.vertex(pose, p.x, p.y, p.z).color(vertex.color).texture(p.u / 256, p.v / 256)
-                        .overlay(overlay).light(light).normal(pose, n.x, n.y, n.z);
-            }
-        }
     }
 }

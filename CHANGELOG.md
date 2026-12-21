@@ -1,17 +1,17 @@
-# Fire Alarms 1.0.0 · The original wall horn strobe
+# Fire Alarms 1.1.0 · Pull stations and synchronized alarms
 
-Place the red System Sensor P2RLED on a solid wall. Right-click it to start a test and again to silence it.
+Mount an NBG-12LX beside an exit and right-click its handle to start every P2RLED in the save. Right-click the pulled handle again to reset the system.
 
 ## Added
 
-- A P2RLED wall horn strobe with a projecting LED lens, white FIRE lettering and a red housing.
-- A repeating Code 3 pattern with three half-second horn bursts and a pause. The LED flashes once per second throughout the cycle.
-- A Creative inventory item, sound subtitles and volume control through the Blocks slider.
+- A Notifier NBG-12LX pull station with a moving handle, a yellow ACTIVATED flag and a status light.
+- A shared alarm circuit across dimensions. Devices in unloaded chunks catch up when they load.
 
 ## Changed
 
-- None. This is the first release.
+- The red System Sensor P2RLED wall horn strobe now stands five Minecraft pixels tall. Existing units resize automatically.
+- Horns follow the same Code 3 rhythm during a pull. Strobes flash together once a second, including the pause after the third horn burst.
 
 ## Removed
 
-- None. This is the first release.
+- Nothing. You can still right-click an individual horn strobe to test it while the system is idle.

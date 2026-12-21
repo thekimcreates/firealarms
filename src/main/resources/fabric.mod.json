@@ -3,7 +3,7 @@
   "id": "systemsensor",
   "version": "${version}",
   "name": "Fire Alarms",
-  "description": "The P2RLED red wall horn strobe with Temporal 3 sound and a one-hertz LED flash. Unofficial fan mod.",
+  "description": "System Sensor P2RLED horn strobes and a Notifier NBG-12LX pull station with save-wide activation and reset. Unofficial fan mod.",
   "icon": "assets/systemsensor/icon.png",
   "environment": "*",
   "entrypoints": {

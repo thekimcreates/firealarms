@@ -34,18 +34,32 @@ public final class SystemSensor implements ModInitializer {
     public static final BlockEntityType<HornStrobeEntity> P2RLED_ENTITY = Registry.register(
             Registries.BLOCK_ENTITY_TYPE, id("p2rled"),
             FabricBlockEntityTypeBuilder.create(HornStrobeEntity::new, P2RLED).build());
+    public static final PullStationBlock NBG_12LX = Registry.register(Registries.BLOCK, id("nbg_12lx"),
+            new PullStationBlock(AbstractBlock.Settings.create().mapColor(MapColor.RED)
+                    .strength(0.5f).sounds(BlockSoundGroup.METAL).nonOpaque().noCollision()
+                    .pistonBehavior(PistonBehavior.DESTROY)));
+    public static final BlockItem NBG_12LX_ITEM = Registry.register(Registries.ITEM, id("nbg_12lx"),
+            new BlockItem(NBG_12LX, new Item.Settings()));
+    public static final BlockEntityType<PullStationEntity> NBG_12LX_ENTITY = Registry.register(
+            Registries.BLOCK_ENTITY_TYPE, id("nbg_12lx"),
+            FabricBlockEntityTypeBuilder.create(PullStationEntity::new, NBG_12LX).build());
     public static final SoundEvent HORN = Registry.register(Registries.SOUND_EVENT, id("horn"),
             SoundEvent.of(id("horn")));
 
     @Override
     public void onInitialize() {
+        AlarmNetwork.register();
         Registry.register(Registries.ITEM_GROUP, id("devices"), FabricItemGroup.builder()
                 .displayName(Text.translatable("itemGroup.systemsensor.devices"))
                 .icon(() -> new ItemStack(P2RLED))
                 .entries((context, entries) -> {
                     entries.add(P2RLED_ITEM);
+                    entries.add(NBG_12LX_ITEM);
                 }).build());
         // Retain the original Redstone Blocks entries for this release.
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.REDSTONE).register(entries -> entries.add(P2RLED_ITEM));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.REDSTONE).register(entries -> {
+            entries.add(P2RLED_ITEM);
+            entries.add(NBG_12LX_ITEM);
+        });
     }
 }

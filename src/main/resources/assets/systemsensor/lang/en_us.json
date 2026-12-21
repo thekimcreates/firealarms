@@ -1,5 +1,6 @@
 {
   "itemGroup.systemsensor.devices": "Fire Alarms",
   "block.systemsensor.p2rled": "System Sensor P2RLED Red Wall LED Horn Strobe",
+  "block.systemsensor.nbg_12lx": "Notifier NBG-12LX Dual-Action Addressable Pull Station",
   "subtitles.systemsensor.horn": "Fire alarm horn sounds"
 }
