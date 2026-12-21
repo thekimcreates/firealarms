@@ -1,17 +1,18 @@
-# Fire Alarms 1.1.0 · Pull stations and synchronized alarms
+# Fire Alarms 1.2.0 · Ceiling signals and outdoor coverage
 
-Mount an NBG-12LX beside an exit and right-click its handle to start every P2RLED in the save. Right-click the pulled handle again to reset the system.
+Mix standard horns, low-frequency sounders and silent strobes on one circuit. Click the underside of a solid block to install a ceiling device.
 
 ## Added
 
-- A Notifier NBG-12LX pull station with a moving handle, a yellow ACTIVATED flag and a status light.
-- A shared alarm circuit across dimensions. Devices in unloaded chunks catch up when they load.
+- SCRLED ceiling strobe and SRLED wall strobe for flash-only coverage.
+- PC2RLED-LF ceiling sounder strobe with a 520 Hz Code 3 tone.
+- P2GRKLED outdoor wall horn strobe with a surface box and weather seal.
 
 ## Changed
 
-- The red System Sensor P2RLED wall horn strobe now stands five Minecraft pixels tall. Existing units resize automatically.
-- Horns follow the same Code 3 rhythm during a pull. Strobes flash together once a second, including the pause after the third horn burst.
+- The NBG-12LX now activates all five signal models together. The two strobe-only models flash silently.
+- Each device uses its own housing depth and outline at the same scale as the P2RLED.
 
 ## Removed
 
-- Nothing. You can still right-click an individual horn strobe to test it while the system is idle.
+- Nothing. The original P2RLED and NBG-12LX retain their block IDs.

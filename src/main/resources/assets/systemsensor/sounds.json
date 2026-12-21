@@ -1,6 +1,20 @@
 {
   "horn": {
     "subtitle": "subtitles.systemsensor.horn",
-    "sounds": [ { "name": "systemsensor:horn", "preload": true } ]
+    "sounds": [
+      {
+        "name": "systemsensor:horn",
+        "preload": true
+      }
+    ]
+  },
+  "low_frequency": {
+    "subtitle": "subtitles.systemsensor.low_frequency",
+    "sounds": [
+      {
+        "name": "systemsensor:low_frequency",
+        "preload": true
+      }
+    ]
   }
 }

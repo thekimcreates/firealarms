@@ -15,18 +15,21 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public final class HornStrobeBlock extends WallDeviceBlock {
-    public static final MapCodec<HornStrobeBlock> CODEC = createCodec(HornStrobeBlock::new);
+public final class HornStrobeBlock extends MountedDeviceBlock {
+    private final MapCodec<HornStrobeBlock> codec;
+    public final Appliance appliance;
     public static final BooleanProperty LIT = Properties.LIT;
 
-    public HornStrobeBlock(Settings settings) {
-        super(settings, 119.4, 144, 52.6);
+    public HornStrobeBlock(Settings settings, Appliance appliance) {
+        super(settings, appliance.width, appliance.height, appliance.depth, appliance.ceiling);
+        this.appliance = appliance;
+        codec = createCodec(s -> new HornStrobeBlock(s, appliance));
         setDefaultState(getDefaultState().with(LIT, false));
     }
 
     @Override
     protected MapCodec<HornStrobeBlock> getCodec() {
-        return CODEC;
+        return codec;
     }
 
     @Override
@@ -52,6 +55,6 @@ public final class HornStrobeBlock extends WallDeviceBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
         if (world.isClient || !state.get(ACTIVE)) return null;
-        return validateTicker(type, SystemSensor.P2RLED_ENTITY, HornStrobeEntity::tick);
+        return validateTicker(type, SystemSensor.STROBE_ENTITY, HornStrobeEntity::tick);
     }
 }

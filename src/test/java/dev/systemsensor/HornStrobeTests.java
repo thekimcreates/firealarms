@@ -25,7 +25,9 @@ public final class HornStrobeTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void wallMount(TestContext test) {
-        checkMount(test, SystemSensor.P2RLED_ITEM, 5, 5 * 119.4 / 144, 5 * 52.6 / 144);
+        checkMount(test, (BlockItem) SystemSensor.P2RLED.asItem(), 5, 5 * 119.4 / 144, 5 * 52.6 / 144);
+        checkMount(test, (BlockItem) SystemSensor.SRLED.asItem(), 5, 5 * 119.4 / 144, 5 * 52.6 / 144);
+        checkMount(test, (BlockItem) SystemSensor.P2GRKLED.asItem(), 5 * 148.0 / 144, 5 * 95.5 / 144, 5 * 94.5 / 144);
         checkMount(test, SystemSensor.NBG_12LX_ITEM, 5 * 139.7 / 144, 5 * 104.67 / 144, 5 * 35.31 / 144);
         test.complete();
     }
@@ -56,6 +58,72 @@ public final class HornStrobeTests implements FabricGameTest {
         }
         test.removeBlock(WALL);
         for (var side : Direction.Type.HORIZONTAL) test.expectBlock(Blocks.AIR, WALL.offset(side));
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void ceilingMount(TestContext test) {
+        checkCeiling(test, SystemSensor.SCRLED, 173.5, 52.6);
+        checkCeiling(test, SystemSensor.PC2RLED_LF, 172.7, 55.8);
+        test.complete();
+    }
+
+    private void checkCeiling(TestContext test, HornStrobeBlock block, double diameter, double depth) {
+        var player = test.createMockPlayer(GameMode.CREATIVE);
+        test.setBlockState(WALL, Blocks.STONE);
+        BlockPos abs = test.getAbsolutePos(WALL);
+        var item = (BlockItem) block.asItem();
+        for (var side : Direction.values()) {
+            var hit = new BlockHitResult(Vec3d.ofCenter(abs).offset(side, 0.5), side, abs, false);
+            var context = new ItemPlacementContext(player, Hand.MAIN_HAND, new ItemStack(item), hit);
+            var result = item.place(context);
+            test.assertTrue(result.isAccepted() == (side == Direction.DOWN), "Incorrect mount face " + side);
+        }
+        var pos = WALL.down();
+        test.expectBlock(block, pos);
+        test.expectBlockProperty(pos, ACTIVE, false);
+        var shape = test.getBlockState(pos).getOutlineShape(test.getWorld(), abs.down());
+        var box = shape.getBoundingBox();
+        test.assertTrue(Math.abs(box.getLengthX() - diameter * BLOCKS_PER_MM) < 1e-6, "Diameter X");
+        test.assertTrue(Math.abs(box.getLengthZ() - diameter * BLOCKS_PER_MM) < 1e-6, "Diameter Z");
+        test.assertTrue(Math.abs(box.getLengthY() - depth * BLOCKS_PER_MM) < 1e-6 && box.maxY == 1, "Depth");
+        test.removeBlock(WALL);
+        test.expectBlock(Blocks.AIR, pos);
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, batchId = "mixed", tickLimit = 115)
+    public void mixedDevices(TestContext test) {
+        BlockPos station = WALL.south();
+        BlockPos[] positions = {WALL.west(), WALL.north(), WALL.down(), WALL.east().down(), WALL.east(2)};
+        test.setBlockState(WALL, Blocks.STONE);
+        test.setBlockState(WALL.east(), Blocks.STONE);
+        test.setBlockState(station, SystemSensor.NBG_12LX.getDefaultState().with(FACING, Direction.SOUTH));
+        var blocks = new HornStrobeBlock[]{SystemSensor.P2RLED, SystemSensor.SRLED, SystemSensor.SCRLED,
+                SystemSensor.PC2RLED_LF, SystemSensor.P2GRKLED};
+        Direction[] directions = {Direction.WEST, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.EAST};
+        boolean[] audible = {true,false,false,true,true};
+        for (int i = 0; i < positions.length; i++) {
+            BlockPos pos = positions[i];
+            test.setBlockState(pos, blocks[i].getDefaultState().with(FACING, directions[i]));
+            test.useBlock(pos);
+            test.expectBlockProperty(pos, ACTIVE, true);
+            test.expectBlockProperty(pos, LIT, true);
+            var entity = test.getWorld().getBlockEntity(test.getAbsolutePos(pos));
+            test.assertTrue(entity.onSyncedBlockEvent(1, 0) == audible[i], "Incorrect audio for " + blocks[i]);
+            test.useBlock(pos);
+            test.expectBlockProperty(pos, ACTIVE, false);
+            test.expectBlockProperty(pos, LIT, false);
+        }
+        test.useBlock(station);
+        long start = test.getWorld().getTime();
+        test.runAtEveryTick(() -> {
+            long t = test.getWorld().getTime() - start;
+            if (t == 81) test.useBlock(station);
+            for (var pos : positions) {
+                test.expectBlockProperty(pos, ACTIVE, t < 81);
+                test.expectBlockProperty(pos, LIT, t < 81 && t % 20 < 2);
+            }
+            if (t == 103) test.complete();
+        });
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 120)
@@ -196,7 +264,7 @@ public final class HornStrobeTests implements FabricGameTest {
         var world = test.getWorld();
         ItemGroups.updateDisplayContext(world.getEnabledFeatures(), true, world.getRegistryManager());
         var tab = Registries.ITEM_GROUP.get(SystemSensor.id("devices"));
-        test.assertTrue(tab != null && tab.getDisplayStacks().size() == 2, "Wrong tab contents");
+        test.assertTrue(tab != null && tab.getDisplayStacks().size() == 6, "Wrong tab contents");
         for (var item : Registries.ITEM) {
             if (!Registries.ITEM.getId(item).getNamespace().equals("systemsensor")) continue;
             var stack = item.getDefaultStack();

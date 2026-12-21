@@ -12,11 +12,11 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public final class PullStationBlock extends WallDeviceBlock {
+public final class PullStationBlock extends MountedDeviceBlock {
     private static final MapCodec<PullStationBlock> CODEC = createCodec(PullStationBlock::new);
 
     public PullStationBlock(Settings settings) {
-        super(settings, 104.67, 139.7, 35.31);
+        super(settings, 104.67, 139.7, 35.31, false);
     }
 
     @Override

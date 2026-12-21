@@ -15,36 +15,40 @@ const defs = "<defs>" +
     "</defs>";
 
 // In the front projection one SVG unit is one millimetre. Origin at (60,72).
-let front = rect(0,0,121,145,0,"url(#red)");
-front += rect(20,12,80,119,19,"#99101b") + rect(21,13,78,117,18,"#c31622");
-front += rect(27,19,66,106,12,"#ec4142") + rect(27.5,19.5,65,105,11.5,"url(#red)");
 function slot(x,y,h,open) {
     const top=y-h/2;
     return rect(x-1.4,top+0.45,2.8,h,1.35,"#ec5551") +
         rect(x-1.4,top-0.25,2.8,h,1.35,open?"#4f0b14":"#9a111a") +
         rect(x-1.12,top+0.22,2.24,h-0.45,1.1,open?"#1c0b12":"#e04a43");
 }
-for(let col=-6;col<=6;col++) {
-    const odd = Math.abs(col)%2;
-    const x=60+4.03*col;
-    for(let row=0;row<12;row++) {
-        let y=26.7+(1-odd)*3.96+row*7.96;
-        if(y>118 || Math.hypot(x-60,y-87.5)<26.4) continue;
-        const open = Math.abs(col+1)+Math.abs((y-42.65)/3.98)<4.3;
-        front += slot(x,y,5.25,open);
+function wall(horn) {
+    let front = rect(0,0,121,145,0,"url(#red)");
+    front += rect(20,12,80,119,19,"#99101b") + rect(21,13,78,117,18,"#c31622");
+    front += rect(27,19,66,106,12,"#ec4142") + rect(27.5,19.5,65,105,11.5,"url(#red)");
+    for(let col=-6;col<=6;col++) {
+        const odd = Math.abs(col)%2;
+        const x=60+4.03*col;
+        for(let row=0;row<12;row++) {
+            let y=26.7+(1-odd)*3.96+row*7.96;
+            if(y>118 || Math.hypot(x-60,y-87.5)<26.4) continue;
+            const open = horn && Math.abs(col+1)+Math.abs((y-42.65)/3.98)<4.3;
+            front += slot(x,y,5.25,open);
+        }
+        if(!odd && Math.abs(col)<6) front+=slot(x,25.2,2.6,false);
     }
-    if(!odd && Math.abs(col)<6) front+=slot(x,25.2,2.6,false);
+    for (let x of [26.6,93.4]) for(let i=0;i<12;i++) front+=slot(x,34+i*8.05,5.1,false);
+    for(let [x,y] of [[28.4,21.3],[56,15.3],[64,15.3],[91.6,21.3],[83.5,111.7]]) {
+        front+=circle(x,y,2.45,"#ed534d")+circle(x,y-.2,2.24,"#96131b")+circle(x,y,1.7,x<60?"#45090f":"#d64342");
+    }
+    // Candela indicator, the screw recess, and the crosshead fastener.
+    front += rect(41,110.7,8.2,8.6,.7,"#881019")+rect(41.5,111,7.2,4.8,.6,"#e4e0d3")+
+        '<path d="M43 112.6l.9-.6v2.9m1 0h-1.8m4.1-2.9h-1.7v1.35h1.7v1.5h-1.7" fill="none" stroke="#211e1d" stroke-width=".56"/>'+
+        '<path d="M52 141L55 127H65L68 141Z" fill="#8b1017"/>'+
+        circle(60,133,4.65,"#590a15")+circle(60,133,3.65,"#a2413d")+
+        '<path d="M60 130V136M57 133H63" stroke="#463236" stroke-width="1.65"/>';
+    return front;
 }
-for (let x of [26.6,93.4]) for(let i=0;i<12;i++) front+=slot(x,34+i*8.05,5.1,false);
-for(let [x,y] of [[28.4,21.3],[56,15.3],[64,15.3],[91.6,21.3],[83.5,111.7]]) {
-    front+=circle(x,y,2.45,"#ed534d")+circle(x,y-.2,2.24,"#96131b")+circle(x,y,1.7,x<60?"#45090f":"#d64342");
-}
-// Candela indicator, the screw recess, and the crosshead fastener.
-front += rect(41,110.7,8.2,8.6,.7,"#881019")+rect(41.5,111,7.2,4.8,.6,"#e4e0d3")+
-    '<path d="M43 112.6l.9-.6v2.9m1 0h-1.8m4.1-2.9h-1.7v1.35h1.7v1.5h-1.7" fill="none" stroke="#211e1d" stroke-width=".56"/>'+
-    '<path d="M52 141L55 127H65L68 141Z" fill="#8b1017"/>'+
-    circle(60,133,4.65,"#590a15")+circle(60,133,3.65,"#a2413d")+
-    '<path d="M60 130V136M57 133H63" stroke="#463236" stroke-width="1.65"/>';
+const front = wall(true);
 let lens = circle(0,0,21,"url(#glass)");
 for(let i=0;i<4;i++) {
     lens+=`<g transform="rotate(${i*90})"><rect x="-6.25" y="-19" width="12.5" height="18" rx="5.8" fill="url(#prism)" fill-opacity=".84" stroke="#ffffff" stroke-width=".4"/>
@@ -61,7 +65,76 @@ const letters = `<g transform="translate(129 57)" fill="#fff6ec">
 const render = (art,view,size,path) => sharp(Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${view}">${defs}${art}</svg>`
 )).png().toFile(root+path);
-const atlas = front + `<g transform="translate(152 24)">${lens}</g>` +
+const label = (x,y,size,value,color,stretch=1) =>
+    `<text text-anchor="middle" font-family="Liberation Sans, sans-serif" font-weight="bold" font-size="${size}" fill="${color}" transform="translate(${x} ${y}) scale(${stretch} 1)">${value}</text>`;
+const screw = (x,y) => circle(x,y,5,'#f7604d') + circle(x,y-.45,4.85,'#790c12') +
+    circle(x,y,3.45,'#481016') + circle(x,y,3.08,'#b85246') +
+    `<path d="M${x-2.5} ${y}h5 M${x} ${y-2.5}v5" stroke="#381b1a" stroke-width="1.6"/>`;
+const indicator = (x,y) => rect(x-4.6,y-3.3,9.2,8.6,.7,'#90141a') +
+    rect(x-3.85,y-2.7,7.7,4.9,.5,'#e6e1d2') + label(x,y+1.25,4.6,'15','#211e1c');
+const port = (x,y) => circle(x,y,2.8,'#fa5340') + circle(x,y-.3,2.5,'#a30e16') + circle(x,y,1.84,'#510a11');
+
+function outdoor() {
+    let face=rect(0,0,120,150,0,'url(#red)');
+    face+=rect(17.5,6,85,138,15,'#a00f19')+rect(18.5,7,83,136,14,'url(#red)');
+    for(let col=-10; col<=10; col++) {
+        const x=60+3.8*col;
+        for(let row=0;row<18;row++) {
+            const y=11.3+3.73*(Math.abs(col)%2)+7.46*row;
+            if(y>139 || Math.hypot(x-60,y-93)<26.8 || (Math.abs(col)<=3 && Math.abs(y-75)>53)
+                || Math.hypot(x-40,y-15)<7.5 || (Math.abs(col)>7 && Math.abs(y-75)>59))continue;
+            face+=slot(x,y,5.72,Math.hypot(x-56,y-47.6)<17.8);
+        }
+    }
+    // Two screw channels and the embossed do-not-paint symbol.
+    for (const y of [11,139]) {
+        face+=rect(51,y-7,18,14,3,'#850d12')+screw(60,y);
+    }
+    face+=indicator(44,120)+circle(40,15,6.6,'#921117')+circle(40,15,5.95,'#e32d30')+
+       '<path d="M35.6 19.3L44.4 10.6M37 13H42V15H37ZM42 14H43V16H40V19" stroke="#a7111d" stroke-width="1.05" fill="none"/>';
+    // Back box side panels with a knockout and rectangular cable entry.
+    face+=rect(184,52,48,72,0,'url(#red)')+circle(207,103,11.6,'#f44239')+
+        circle(207,102.4,11.5,'#8a1016')+circle(207,102.7,10,'#ce1522')+
+        rect(184,63,20,15,1.7,'#9f0b17')+rect(184,64.6,18,12,1.2,'#ea2d31')+rect(184,66,17,10,1,'#c7161a');
+    return face;
+}
+
+function ceiling(low) {
+    let plate=circle(0,0,79,'url(#red)')+circle(0,0,66,'#ee4139')+circle(0,0,64.9,'url(#red)');
+    // Staggered, tangential slots run in concentric rings.
+    for(let ring=0;ring<13;ring++){
+        const r=28.5+ring*2.86;
+        const n=Math.round(2*Math.PI*r/6.7);
+        for(let k=0;k<n;k++){
+            let angle=(k+(ring%2)*.5)*2*Math.PI/n;
+            const x=r*Math.sin(angle), y=-r*Math.cos(angle);
+            if (low ? Math.abs(x)<37 : Math.hypot(x,y-54)<6.5 || Math.hypot(x+15,y-35)<6) continue;
+            plate+=`<g transform="rotate(${angle*180/Math.PI}) translate(0 ${-r})">`+
+                rect(-2.68,-.88,5.36,2.08,.93,'#fb6651')+rect(-2.68,-1.15,5.36,1.9,.92,'#8f1019')+
+                rect(-2.44,-.6,4.88,1.27,.62,low?'#ac1620':'#de3133')+'</g>';
+        }
+    }
+    if (low) {
+        plate+=rect(-36,-74,72,148,9,'#aa1218')+rect(-34.7,-71,69.4,142,8,'url(#red)');
+        for(let col=-7;col<=7;col++) {
+            const x=col*4.02;
+            for(let row=0;row<17;row++) {
+                const y=-58.2+3.92*(Math.abs(col)%2)+row*7.84;
+                if (y>64 || Math.hypot(x,y-6)<26.1 || Math.hypot(x,y-53)<7 || (y>60 && Math.abs(col)>4))continue;
+                plate+=slot(x,y,5.17,Math.hypot(x,(y+39)*1.25)<23.9);
+            }
+        }
+        plate+=port(-31.4,-50)+port(31.4,-50)+screw(0,53)+indicator(-14,36)+
+            label(0,-62.7,4.4,'520 Hz','#ff6254')+label(0,-63.1,4.4,'520 Hz','#990f19');
+    } else {
+        plate+=port(-32,-56)+port(-4,-64)+screw(0,54)+indicator(-15,35);
+    }
+    let art = '<g transform="translate(60 60) scale(.66)">'+plate+'</g>';
+    art += rect(179,9,68,26,0,'#d51d25')+label(213,29.1,20.5,'F I R E','#fff8ed',.411);
+    return art;
+}
+
+const atlas = art => art + `<g transform="translate(152 24)">${lens}</g>` +
     rect(126,54,19,68,0,"#d61924")+letters+rect(127,127,130,130,0,"black")+circle(192,192,63,"url(#flare)")+rect(246,0,10,10,0,"white");
 const icon = rect(0,0,158,158,24,"#301117") + '<g transform="translate(19 7)">' +
     rect(0,0,120,144,21,"#f12d32") + '<g transform="translate(8 6) scale(.864 .91)">' +
@@ -70,7 +143,11 @@ const icon = rect(0,0,158,158,24,"#301117") + '<g transform="translate(19 7)">' 
     `<g transform="translate(60 87.5)">${lens}</g>`+
     `<g transform="translate(-126 -16)">${letters}</g><g transform="translate(-25 -16)">${letters}</g></g></g>`;
 Promise.all([
-    render(atlas,"0 0 256 256",1024,"textures/entity/p2rled.png"),
+    render(atlas(front),"0 0 256 256",1024,"textures/entity/p2rled.png"),
+    render(atlas(wall(false)),"0 0 256 256",1024,"textures/entity/srled.png"),
+    render(atlas(outdoor()),"0 0 256 256",1280,"textures/entity/p2grkled.png"),
+    render(atlas(ceiling(false)),"0 0 256 256",1536,"textures/entity/scrled.png"),
+    render(atlas(ceiling(true)),"0 0 256 256",1536,"textures/entity/pc2rled_lf.png"),
     render(icon,"0 0 158 158",128,"icon.png"),
     render(rect(0,0,16,16,0,"url(#red)"),"0 0 16 16",16,"textures/block/red_housing.png")
 ]).catch(e => {console.error(e); process.exitCode=1;});

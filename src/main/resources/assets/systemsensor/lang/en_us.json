@@ -2,5 +2,10 @@
   "itemGroup.systemsensor.devices": "Fire Alarms",
   "block.systemsensor.p2rled": "System Sensor P2RLED Red Wall LED Horn Strobe",
   "block.systemsensor.nbg_12lx": "Notifier NBG-12LX Dual-Action Addressable Pull Station",
-  "subtitles.systemsensor.horn": "Fire alarm horn sounds"
+  "subtitles.systemsensor.horn": "Fire alarm horn sounds",
+  "block.systemsensor.srled": "System Sensor SRLED Red Wall LED Strobe",
+  "block.systemsensor.scrled": "System Sensor SCRLED Red Ceiling LED Strobe",
+  "block.systemsensor.pc2rled_lf": "System Sensor PC2RLED-LF Red Ceiling 520 Hz Low Frequency LED Sounder Strobe",
+  "block.systemsensor.p2grkled": "System Sensor P2GRKLED Red Outdoor Compact Wall LED Horn Strobe",
+  "subtitles.systemsensor.low_frequency": "Low-frequency fire alarm sounds"
 }

@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.9.2'
 }
 
-version = '1.1.0'
+version = '1.2.0'
 group = 'dev.systemsensor'
 
 dependencies {
@@ -27,7 +27,7 @@ loom {
     runs {
         gameTest {
             server()
-            name 'Horn strobe game tests'
+            name 'Fire alarm game tests'
             source sourceSets.test
             runDir 'build/gametest'
             vmArg '-Dfabric-api.gametest'

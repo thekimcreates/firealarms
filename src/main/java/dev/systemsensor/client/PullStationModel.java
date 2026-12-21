@@ -2,7 +2,7 @@ package dev.systemsensor.client;
 
 import dev.systemsensor.PullStationEntity;
 import dev.systemsensor.SystemSensor;
-import dev.systemsensor.WallDeviceBlock;
+import dev.systemsensor.MountedDeviceBlock;
 import dev.systemsensor.client.DeviceMesh.Point;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderLayer;
@@ -88,7 +88,7 @@ final class PullStationModel {
 
     void draw(PullStationEntity station, float delta, MatrixStack matrices,
               VertexConsumerProvider buffers, int light, int overlay) {
-        boolean down = station != null && station.getCachedState().get(WallDeviceBlock.ACTIVE);
+        boolean down = station != null && station.getCachedState().get(MountedDeviceBlock.ACTIVE);
         long time = station == null ? 0 : station.getWorld().getTime();
         float travel = station == null ? 0 : motions.computeIfAbsent(station, s -> new Motion(down))
                 .sample(down, time + (double) delta);

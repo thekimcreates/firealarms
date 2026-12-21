@@ -1,39 +1,58 @@
-# Fire Alarms 1.1.0
+# Fire Alarms 1.2.0
 
-A Minecraft Java 1.21.1 Fabric mod with a System Sensor P2RLED wall horn strobe and a Notifier NBG-12LX dual-action addressable pull station.
+A Minecraft Java 1.21.1 Fabric mod with five System Sensor LED devices and the Notifier NBG-12LX dual-action addressable pull station.
 
 ## Install or upgrade
 
 1. Use Java 21 and [Fabric Loader](https://fabricmc.net/use/installer/) 0.16.14 or later for **Minecraft 1.21.1**.
 2. Place the mod JAR and [Fabric API for 1.21.1](https://modrinth.com/mod/fabric-api/version/Lwt6YYHL) in the game's `mods` folder. Remove the previous mod JAR before installing a new version. Install both mods on the server and each client for multiplayer.
-3. Open Creative and search for **P2RLED** and **NBG-12LX**. Both are in the **Fire Alarms** and **Redstone Blocks** tabs. The commands are `/give @s systemsensor:p2rled` and `/give @s systemsensor:nbg_12lx`.
+3. Open Creative → Fire Alarms or Redstone Blocks. Search for a model number, or use a command from the table. Existing P2RLED and NBG-12LX installations keep their IDs.
+
+| Model | Placement | Function | Command |
+| --- | --- | --- | --- |
+| SCRLED | Ceiling | Flash only | `/give @s systemsensor:scrled` |
+| PC2RLED-LF | Ceiling | 520 Hz Code 3 sounder and flash | `/give @s systemsensor:pc2rled_lf` |
+| P2GRKLED | Wall | Outdoor compact Code 3 horn and flash | `/give @s systemsensor:p2grkled` |
+| SRLED | Wall | Flash only | `/give @s systemsensor:srled` |
+| P2RLED | Wall | Indoor Code 3 horn and flash | `/give @s systemsensor:p2rled` |
+| NBG-12LX | Wall | Activate and reset the whole system | `/give @s systemsensor:nbg_12lx` |
 
 ## Use the system
 
-Mount each device on a solid wall. Existing P2RLED blocks keep their original ID and gain the new size automatically.
+Place wall devices against a solid vertical face. For ceiling devices, click the underside of a solid block. The direction you face determines the rotation. Removing the supporting block detaches the device.
 
-- **Pull** the station by right-clicking. The handle moves in and down, a yellow ACTIVATED legend appears, and the indicator turns red. All P2RLED devices in the save start sounding and flashing together.
-- **Reset** by right-clicking the pulled station. All horns and flashes stop, the flag retracts and the green indicator resumes blinking. This one-click interaction replaces the physical key reset.
-- **Test one horn** by right-clicking the P2RLED while the system is idle. Click again to stop. A station alarm takes priority over individual testing.
+- **Pull** the station by right-clicking. The handle moves in and down, a yellow ACTIVATED legend appears, and the indicator turns red. All five types of strobe flash in sync. Only the three audible models sound.
+- **Reset** by right-clicking the pulled station. All sounds and flashes stop, the flag retracts and the green indicator resumes blinking. This one-click interaction replaces the physical key reset.
+- **Test a device** by right-clicking it while the system is idle. Click again to stop. A station alarm takes priority over individual tests.
 
-The system includes every dimension of the save. It does not require wiring, pairing or a nearby player. Distant devices pick up the current activation or reset when their chunks load. Newly placed horns join the existing cycle. With multiple stations, resetting any pulled handle resets the entire system. Removing the last pulled station also stops it.
+The system includes every dimension of the save. No wires or pairing are needed. Devices in unloaded chunks pick up the current activation or reset when they load. Newly placed devices join the existing cycle. With multiple stations, resetting any pulled handle resets the entire system. Removing the last pulled station also stops it.
 
-The high-pitched horn uses the **Music & Sounds → Blocks** volume and supports subtitles. The LED produces a bright local flash once per second. Each four-second Code 3 cycle contains three half-second horn bursts at seconds 0, 1 and 2. The LED also flashes on the silent fourth beat. The horn timbre is synthesized and the flash lasts two game ticks.
+The sounds use the **Music & Sounds → Blocks** volume and support subtitles. Each four-second Code 3 cycle contains three half-second bursts at seconds 0, 1 and 2. The LED flashes for two game ticks every second, including the silent fourth beat. The horn and low-frequency sounder are synthesized. The sounder uses a band-limited 520 Hz square wave. The horn uses a swept piezo tone.
 
 ## Scale and reference material
 
-One Minecraft pixel here means 1/16 of a block. Both models use the same scale, with 144 mm represented by 5 pixels. The item and hand views enlarge the models separately for visibility.
+All installed devices use 5 pixels per 144 mm, with 16 pixels in one block. Item and hand views are enlarged separately. Wall sizes are height × width × depth. Ceiling sizes are diameter × depth.
 
-| Device | Reference housing in mm, H × W × D | Installed size in pixels, H × W × D |
+| Model | Reference dimensions in mm | Minecraft pixels |
 | --- | --- | --- |
-| System Sensor P2RLED | 144 × 119.4 × 52.6 | 5.00 × 4.15 × 1.83 |
-| Notifier NBG-12LX | 139.7 × 104.67 × 35.31 | 4.85 × 3.63 × 1.23 |
+| SCRLED | 173.5 × 52.6 | 6.02 × 1.83 |
+| PC2RLED-LF | 172.7 × 55.8 | 6.00 × 1.94 |
+| P2GRKLED | 148 × 95.5 × 94.5 | 5.14 × 3.32 × 3.28 |
+| SRLED and P2RLED | 144 × 119.4 × 52.6 | 5.00 × 4.15 × 1.83 |
+| NBG-12LX | 139.7 × 104.67 × 35.31 | 4.85 × 3.63 × 1.23 |
 
-The P2RLED depth includes its lens. The station uses a semi-flush mount with the rear terminals inside the wall. The NBG-12LX sheet omits enclosure measurements, so the table uses the related NBG-12 series enclosure as an estimate. Cosmetic contours, handle travel and indicator blink timing are approximations. The P2RLED's 15 marking is decorative.
+Strobe depths include the lens. Only the outdoor P2GRKLED includes the supplied SBBGRL surface box and gasket. The PC2RLED-LF uses the 172.7 mm drawing dimension, rounded to 173 mm in the specifications table. The ceiling outlines use a stepped circle for selection. Face contours, grille slots, indicator timing, handle travel and sound timbres approximate the hardware. The candela numbers are decorative. The NBG-12LX uses a semi-flush mount and enclosure measurements estimated from the related NBG-12 family.
+
+### System Sensor sources
+
+- [Indoor installation manual I56-0022-000](https://firealarm.com/wp-content/uploads/2024/01/L-Series-LED-Indoor-Horn-Strobes-and-Strobes-Instillation-Manual.pdf), pages 1–4, lists models, dimensions and timing. [AVDS916-01](https://firealarm.com/wp-content/uploads/2024/01/L-Series-LED-Indoor-Horns-Strobes-and-Horn-Strobes-Data-Sheet.pdf), pages 3–4, supplies drawings A0613-00 and A0608-00. Product images for [SCRLED](https://firealarm.com/product/system-sensor-scrled/), [SRLED](https://firealarm.com/product/system-sensor-srled/) and [P2RLED](https://firealarm.com/product/system-sensor-p2rled/) guided the grille, label and lens details.
+- [Low-frequency data sheet AVDS-62202](https://cdn.adiglobaldistribution.us/pim/Original/June-2026/BK_PC2RLEDLF_Product_Data_Sheet.pdf), pages 1–4, specifies the square wave, Temporal 3 mode and dimensions. [PC2RLED-LF photos](https://www.adiglobaldistribution.us/product/BK-PC2RLEDLF) show the raised central sounder and 520 Hz marking.
+- [Outdoor manual I56-0040-000](https://firealarm.com/wp-content/uploads/2024/11/ba-fire-I56-0040-000-Out-HornStrobes-Install-Manual.pdf), pages 1–2 and 7–8, and [AVDS-62173](https://firealarm.com/wp-content/uploads/2024/11/BA-Fire-AVDS-62173-A-1.pdf), pages 1–4, document the installed dimensions, surface box and tone options. [P2GRKLED photos](https://firealarm.com/product/system-sensor-p2grkled/) show both sides, the seal and the recessed fasteners.
+
+### Notifier sources
 
 - [Notifier NBG-12LX DN-6726:D](https://firealarm.com/wp-content/uploads/2020/04/DN-6726-D.pdf), page 1, describes the latch, yellow legend, projecting flag and dual-color LED. [Notifier instructions I56-3511-002](https://firealarm.com/wp-content/uploads/2020/04/I56-3511.pdf) describe the action.
 - [Notifier NBG-12 family DN-6643:A1](https://firealarm.com/wp-content/uploads/2023/01/DN_6643_pdf.pdf), pages 1–2, gives the dimensions and side profile. [NBG-12LX product images](https://firealarm.com/product/notifier-nbg-12lx/) show the face, raised grip, lettering, key lock and side seam.
-- [System Sensor I56-0022-000](https://firealarm.com/wp-content/uploads/2024/01/L-Series-LED-Indoor-Horn-Strobes-and-Strobes-Instillation-Manual.pdf), pages 1, 2 and 4, identifies the standard model, dimensions and signal timing. [AVDS916-01](https://firealarm.com/wp-content/uploads/2024/01/L-Series-LED-Indoor-Horns-Strobes-and-Horn-Strobes-Data-Sheet.pdf), pages 3–4, supplies drawing A0613-00 and the ordering code. [P2RLED product images](https://firealarm.com/product/system-sensor-p2rled/) guided the grille and lens details.
 
 ## Development
 

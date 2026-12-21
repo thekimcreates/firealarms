@@ -98,14 +98,21 @@ final class AlarmNetwork extends PersistentState {
     private void update(BlockEntity entity) {
         if (entity.isRemoved() || !(entity.getWorld() instanceof ServerWorld world)) return;
         BlockPos pos = entity.getPos();
-        if (!world.isChunkLoaded(pos) || world.getBlockEntity(pos) != entity) return;
+        // A chunk can lose its ticket, then regain it before the unload callback.
+        // In that window the same entity survives without a second LOAD event.
+        // Retry missed broadcasts without forcing the chunk. UNLOAD cancels the retry.
+        if (!world.isChunkLoaded(pos)) {
+            pending.add(entity);
+            return;
+        }
+        if (world.getBlockEntity(pos) != entity) return;
         if (entity instanceof HornStrobeEntity horn) {
             horn.synchronize(active(), startedAt, revision);
         } else if (entity instanceof PullStationEntity) {
             boolean down = pulled.contains(GlobalPos.create(world.getRegistryKey(), pos));
             var state = world.getBlockState(pos);
-            if (state.isOf(SystemSensor.NBG_12LX) && state.get(WallDeviceBlock.ACTIVE) != down) {
-                world.setBlockState(pos, state.with(WallDeviceBlock.ACTIVE, down), Block.NOTIFY_LISTENERS);
+            if (state.isOf(SystemSensor.NBG_12LX) && state.get(MountedDeviceBlock.ACTIVE) != down) {
+                world.setBlockState(pos, state.with(MountedDeviceBlock.ACTIVE, down), Block.NOTIFY_LISTENERS);
             }
         }
     }

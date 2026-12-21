@@ -21,7 +21,7 @@ public final class HornStrobeEntity extends BlockEntity {
     private long networkRevision;
 
     public HornStrobeEntity(BlockPos pos, BlockState state) {
-        super(SystemSensor.P2RLED_ENTITY, pos, state);
+        super(SystemSensor.STROBE_ENTITY, pos, state);
     }
 
     void test(boolean active) {
@@ -43,7 +43,14 @@ public final class HornStrobeEntity extends BlockEntity {
         var state = getCachedState().with(ACTIVE, active).with(LIT, flash);
         world.setBlockState(pos, state, Block.NOTIFY_LISTENERS);
         markDirty();
-        if (active && phase == 0) world.addSyncedBlockEvent(pos, state.getBlock(), PLAY_BURST, 0);
+        if (active && phase == 0) playBurst();
+    }
+
+    private void playBurst() {
+        var block = (HornStrobeBlock) getCachedState().getBlock();
+        if (block.appliance.tone != Appliance.Tone.SILENT) {
+            world.addSyncedBlockEvent(pos, block, PLAY_BURST, 0);
+        }
     }
 
     // The server owns the phase. Unloading a chunk cannot leave a looping sound behind.
@@ -56,13 +63,14 @@ public final class HornStrobeEntity extends BlockEntity {
         }
         // Three half-second samples followed by 1.5 s of silence. The LED keeps flashing.
         if (elapsed > 0 && phase % SECOND == 0 && phase < 3 * SECOND) {
-            world.addSyncedBlockEvent(pos, state.getBlock(), PLAY_BURST, 0);
+            alarm.playBurst();
         }
     }
 
     @Override
     public boolean onSyncedBlockEvent(int type, int data) {
         if (type != PLAY_BURST) return super.onSyncedBlockEvent(type, data);
+        if (((HornStrobeBlock) getCachedState().getBlock()).appliance.tone == Appliance.Tone.SILENT) return false;
         if (!world.isClient && !getCachedState().get(ACTIVE)) return false;
         if (world.isClient) HornBurst.play(this);
         return true;

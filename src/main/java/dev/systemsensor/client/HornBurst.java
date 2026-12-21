@@ -1,6 +1,8 @@
 package dev.systemsensor.client;
 
+import dev.systemsensor.Appliance;
 import dev.systemsensor.HornStrobeBlock;
+import dev.systemsensor.MountedDeviceBlock;
 import dev.systemsensor.HornStrobeEntity;
 import dev.systemsensor.SystemSensor;
 import net.fabricmc.api.EnvType;
@@ -15,11 +17,12 @@ import net.minecraft.util.math.Vec3d;
 public final class HornBurst extends MovingSoundInstance {
     private final HornStrobeEntity alarm;
 
-    private HornBurst(HornStrobeEntity alarm) {
-        super(SystemSensor.HORN, SoundCategory.BLOCKS, SoundInstance.createRandom());
+    private HornBurst(HornStrobeEntity alarm, HornStrobeBlock block) {
+        super(block.appliance.tone == Appliance.Tone.LOW_FREQUENCY ? SystemSensor.LOW_FREQUENCY : SystemSensor.HORN,
+                SoundCategory.BLOCKS, SoundInstance.createRandom());
         this.alarm = alarm;
         Vec3d source = alarm.getPos().toCenterPos()
-                .offset(alarm.getCachedState().get(HornStrobeBlock.FACING), -0.43);
+                .offset(block.front(alarm.getCachedState()), block.appliance.depth * MountedDeviceBlock.BLOCKS_PER_MM - 0.5);
         x = source.x;
         y = source.y;
         z = source.z;
@@ -27,7 +30,8 @@ public final class HornBurst extends MovingSoundInstance {
     }
 
     public static void play(HornStrobeEntity alarm) {
-        MinecraftClient.getInstance().getSoundManager().play(new HornBurst(alarm));
+        var block = (HornStrobeBlock) alarm.getCachedState().getBlock();
+        MinecraftClient.getInstance().getSoundManager().play(new HornBurst(alarm, block));
     }
 
     @Override

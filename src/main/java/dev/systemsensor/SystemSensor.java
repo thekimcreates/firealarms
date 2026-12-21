@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.piston.PistonBehavior;
@@ -19,25 +20,37 @@ import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
 
+import java.util.List;
+
 public final class SystemSensor implements ModInitializer {
     public static Identifier id(String path) {
         return Identifier.of("systemsensor", path);
     }
 
-    public static final HornStrobeBlock P2RLED = Registry.register(Registries.BLOCK, id("p2rled"),
-            new HornStrobeBlock(AbstractBlock.Settings.create().mapColor(MapColor.RED)
-                    .strength(0.5f).sounds(BlockSoundGroup.METAL).nonOpaque().noCollision()
-                    .pistonBehavior(PistonBehavior.DESTROY)
-                    .luminance(state -> state.get(HornStrobeBlock.LIT) ? 14 : 0)));
-    public static final BlockItem P2RLED_ITEM = Registry.register(Registries.ITEM, id("p2rled"),
-            new BlockItem(P2RLED, new Item.Settings()));
-    public static final BlockEntityType<HornStrobeEntity> P2RLED_ENTITY = Registry.register(
+    private static AbstractBlock.Settings housing() {
+        return AbstractBlock.Settings.create().mapColor(MapColor.RED).strength(0.5f)
+                .sounds(BlockSoundGroup.METAL).nonOpaque().noCollision().pistonBehavior(PistonBehavior.DESTROY);
+    }
+
+    private static HornStrobeBlock register(Appliance type) {
+        var settings = housing().luminance(state -> state.get(HornStrobeBlock.LIT) ? 14 : 0);
+        var block = Registry.register(Registries.BLOCK, id(type.id), new HornStrobeBlock(settings, type));
+        Registry.register(Registries.ITEM, id(type.id), new BlockItem(block, new Item.Settings()));
+        return block;
+    }
+
+    public static final HornStrobeBlock P2RLED = register(Appliance.P2RLED);
+    public static final HornStrobeBlock SRLED = register(Appliance.SRLED);
+    public static final HornStrobeBlock SCRLED = register(Appliance.SCRLED);
+    public static final HornStrobeBlock PC2RLED_LF = register(Appliance.PC2RLED_LF);
+    public static final HornStrobeBlock P2GRKLED = register(Appliance.P2GRKLED);
+    public static final List<HornStrobeBlock> STROBES = List.of(P2RLED, SRLED, SCRLED, PC2RLED_LF, P2GRKLED);
+    // Keep the original block entity ID for existing worlds. Each block determines its model and tone.
+    public static final BlockEntityType<HornStrobeEntity> STROBE_ENTITY = Registry.register(
             Registries.BLOCK_ENTITY_TYPE, id("p2rled"),
-            FabricBlockEntityTypeBuilder.create(HornStrobeEntity::new, P2RLED).build());
+            FabricBlockEntityTypeBuilder.create(HornStrobeEntity::new, STROBES.toArray(Block[]::new)).build());
     public static final PullStationBlock NBG_12LX = Registry.register(Registries.BLOCK, id("nbg_12lx"),
-            new PullStationBlock(AbstractBlock.Settings.create().mapColor(MapColor.RED)
-                    .strength(0.5f).sounds(BlockSoundGroup.METAL).nonOpaque().noCollision()
-                    .pistonBehavior(PistonBehavior.DESTROY)));
+            new PullStationBlock(housing()));
     public static final BlockItem NBG_12LX_ITEM = Registry.register(Registries.ITEM, id("nbg_12lx"),
             new BlockItem(NBG_12LX, new Item.Settings()));
     public static final BlockEntityType<PullStationEntity> NBG_12LX_ENTITY = Registry.register(
@@ -45,6 +58,8 @@ public final class SystemSensor implements ModInitializer {
             FabricBlockEntityTypeBuilder.create(PullStationEntity::new, NBG_12LX).build());
     public static final SoundEvent HORN = Registry.register(Registries.SOUND_EVENT, id("horn"),
             SoundEvent.of(id("horn")));
+    public static final SoundEvent LOW_FREQUENCY = Registry.register(Registries.SOUND_EVENT, id("low_frequency"),
+            SoundEvent.of(id("low_frequency")));
 
     @Override
     public void onInitialize() {
@@ -53,12 +68,12 @@ public final class SystemSensor implements ModInitializer {
                 .displayName(Text.translatable("itemGroup.systemsensor.devices"))
                 .icon(() -> new ItemStack(P2RLED))
                 .entries((context, entries) -> {
-                    entries.add(P2RLED_ITEM);
+                    for (var block : STROBES) entries.add(block);
                     entries.add(NBG_12LX_ITEM);
                 }).build());
         // Retain the original Redstone Blocks entries for this release.
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.REDSTONE).register(entries -> {
-            entries.add(P2RLED_ITEM);
+            for (var block : STROBES) entries.add(block);
             entries.add(NBG_12LX_ITEM);
         });
     }
